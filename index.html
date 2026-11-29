@@ -194,7 +194,7 @@ h1,h2,.disp{font-family:var(--display);font-weight:400;text-wrap:balance}
 /* 1등 캐릭터: 금빛 기운이 웅웅 뿜어져 나와요 */
 @keyframes aura{from{box-shadow:0 0 0 2px #ffd43b,0 0 7px 2px #ffd43bcc}to{box-shadow:0 0 0 3px #fff3a0,0 -3px 16px 8px #ffb300}}
 .tok.top{animation:aura .55s ease-in-out infinite alternate;z-index:2}
-.tok.top:not(.g4){border-color:#ffe066}
+.tok.top:not(.g4):not(.g5):not(.g6):not(.g7){border-color:#ffe066}
 .tok.me.top{animation:hop .5s ease-in-out infinite alternate,aura .55s ease-in-out infinite alternate}
 .rk.top{border-color:#ffd43b;box-shadow:0 0 12px #ffd43b77}
 .rk.top .e{animation:aura .55s ease-in-out infinite alternate}
@@ -625,10 +625,81 @@ body{background:
 .pc.pl .orb.art{position:relative}
 .pc.pl .orb.art::after{content:"";position:absolute;right:-4px;top:-8px;width:22px;height:22px;background:url(art/x-hat.png) center/contain no-repeat;transform:rotate(14deg)}
 .rk .tok,.purse span{position:relative}
+
+/* ===== 등수: 옆으로 넘기지 않고 한 화면에 전부 ===== */
+.rkrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:4px;overflow:visible;padding:2px}
+.rkrow .rk{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"r e n" "s s s";gap:1px 4px;padding:3px 6px 3px 4px;border-left-width:6px;min-width:0}
+.rkrow .rk .r{grid-area:r;min-width:0;font-size:12px}
+.rkrow .rk .e{grid-area:e}
+.rkrow .rk .n{grid-area:n;max-width:none;font-size:13px}
+.rkrow .rk .s{grid-area:s;text-align:left;display:flex;align-items:baseline;gap:5px;white-space:nowrap;overflow:hidden}
+.rkrow .rk .s b{display:inline;font-size:13px}
+.rkrow .rk .s small{overflow:hidden;text-overflow:ellipsis;font-size:10px}
+.hud-top .minis{flex-wrap:wrap}
+.mini.proxy{background:#5a3b12;border-color:var(--sun);color:var(--sun);margin-right:auto}
+/* ===== 확대·축소 버튼 ===== */
+.zoomer{position:absolute;right:8px;bottom:10px;z-index:4;display:flex;flex-direction:column;gap:6px}
+.zb{width:44px;height:44px;border-radius:50%;border:2.5px solid #fff;background:#123528e6;color:#fff;font:700 22px/1 var(--display);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #0007;padding:0}
+.zb:active{transform:translateY(2px);box-shadow:0 1px 0 #0007}
+.zb.zr{font-size:18px;opacity:.85}
+.zb:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 /* 온라인 대기실 */
 .code{font-family:var(--display);font-size:56px;line-height:1.1;letter-spacing:10px;text-align:center;color:var(--sun);font-variant-numeric:tabular-nums}
 .emo.seat{display:grid;place-items:center}
 .seatn{font-size:18px;flex:1;min-width:0}
+
+.tok.g5{width:27px;height:27px;font-size:15px;border:2px solid transparent;background:linear-gradient(var(--pc),var(--pc)) padding-box,conic-gradient(#ff6b6b,#ffd43b,#69db7c,#4dabf7,#da77f2,#ff6b6b) border-box;box-shadow:0 0 10px #fffa}
+.tok.g6{width:27px;height:27px;font-size:15px;border:2px solid transparent;background:linear-gradient(var(--pc),var(--pc)) padding-box,conic-gradient(#ff6b6b,#ffd43b,#69db7c,#4dabf7,#da77f2,#ff6b6b) border-box;box-shadow:0 0 10px #fffa}
+.tok.g7{width:27px;height:27px;font-size:15px;border:2px solid transparent;background:linear-gradient(var(--pc),var(--pc)) padding-box,conic-gradient(#ff6b6b,#ffd43b,#69db7c,#4dabf7,#da77f2,#ff6b6b) border-box;box-shadow:0 0 10px #fffa}
+.tok.g5::before,.tok.g5::after{content:"";position:absolute;top:15%;width:8px;height:65%;background:#fff;box-shadow:0 0 3px #fff}
+.tok.g6::before,.tok.g6::after{content:"";position:absolute;top:15%;width:8px;height:65%;background:#fff;box-shadow:0 0 3px #fff}
+.tok.g7::before,.tok.g7::after{content:"";position:absolute;top:15%;width:8px;height:65%;background:#fff;box-shadow:0 0 3px #fff}
+.tok.g5::before{left:-7px;border-radius:90% 10% 50% 50%;transform:rotate(-22deg)}
+.tok.g6::before{left:-7px;border-radius:90% 10% 50% 50%;transform:rotate(-22deg)}
+.tok.g7::before{left:-7px;border-radius:90% 10% 50% 50%;transform:rotate(-22deg)}
+.tok.g5::after{right:-7px;border-radius:10% 90% 50% 50%;transform:rotate(22deg)}
+.tok.g6::after{right:-7px;border-radius:10% 90% 50% 50%;transform:rotate(22deg)}
+.tok.g7::after{right:-7px;border-radius:10% 90% 50% 50%;transform:rotate(22deg)}
+.rk .e.g5{box-shadow:0 0 0 2px #fff,0 0 10px #da77f2,0 0 14px #4dabf7}
+.rk .e.g6{box-shadow:0 0 0 2px #fff,0 0 10px #da77f2,0 0 14px #4dabf7}
+.rk .e.g7{box-shadow:0 0 0 2px #fff,0 0 10px #da77f2,0 0 14px #4dabf7}
+.dice.g5 .die{background:conic-gradient(from 20deg,#ff8787,#ffd43b,#8ce99a,#74c0fc,#da77f2,#ff8787);box-shadow:0 4px 0 #5f3dc4,0 0 22px #fff;animation:diceglow .45s ease-in-out infinite alternate}
+.dice.g6 .die{background:conic-gradient(from 20deg,#ff8787,#ffd43b,#8ce99a,#74c0fc,#da77f2,#ff8787);box-shadow:0 4px 0 #5f3dc4,0 0 22px #fff;animation:diceglow .45s ease-in-out infinite alternate}
+.dice.g7 .die{background:conic-gradient(from 20deg,#ff8787,#ffd43b,#8ce99a,#74c0fc,#da77f2,#ff8787);box-shadow:0 4px 0 #5f3dc4,0 0 22px #fff;animation:diceglow .45s ease-in-out infinite alternate}
+.dice.g5 .die i.p{background:#fff;box-shadow:0 0 0 1.5px #2b1d5c}
+.dice.g6 .die i.p{background:#fff;box-shadow:0 0 0 1.5px #2b1d5c}
+.dice.g7 .die i.p{background:#fff;box-shadow:0 0 0 1.5px #2b1d5c}
+.dice.g5 .die.shake{animation:shake .09s linear infinite}
+.dice.g6 .die.shake{animation:shake .09s linear infinite}
+.dice.g7 .die.shake{animation:shake .09s linear infinite}
+.app.game .tok.g5{width:42px;height:42px;font-size:24px}
+.app.game .tok.g6{width:42px;height:42px;font-size:24px}
+.app.game .tok.g7{width:42px;height:42px;font-size:24px}
+.app.game .pawn .tok.g5{width:54px;height:54px;font-size:31px}
+.app.game .pawn .tok.g6{width:54px;height:54px;font-size:31px}
+.app.game .pawn .tok.g7{width:54px;height:54px;font-size:31px}
+
+/* 신화(g5): 붉은 금빛 불꽃 · 초월(g6): 푸른 별빛 · 우주신(g7): 무지개 후광 */
+.tok.g5{background:linear-gradient(var(--pc),var(--pc)) padding-box,conic-gradient(#ff3b30,#ffb000,#ff3b30,#ffe066,#ff3b30) border-box;box-shadow:0 0 12px #ff7a00,0 0 22px #ff3b30aa;animation:myth 1s ease-in-out infinite alternate}
+.tok.g6{background:linear-gradient(var(--pc),var(--pc)) padding-box,conic-gradient(#fff,#7fe7ff,#b9a4ff,#fff,#7fe7ff,#fff) border-box;box-shadow:0 0 12px #fff,0 0 26px #63d9ff;animation:myth 1.2s ease-in-out infinite alternate}
+.tok.g7{background:linear-gradient(var(--pc),var(--pc)) padding-box,conic-gradient(#ff6b6b,#ffd43b,#69db7c,#4dabf7,#da77f2,#ff6b6b) border-box;box-shadow:0 0 10px #fff,0 0 22px #ffd43b,0 0 38px #da77f2;animation:myth .8s ease-in-out infinite alternate}
+@keyframes myth{to{filter:brightness(1.25) saturate(1.2)}}
+@media (prefers-reduced-motion:reduce){.tok.g5,.tok.g6,.tok.g7{animation:none}}
+.app.game .pawn .tok.g5{width:56px;height:56px;font-size:32px}
+.app.game .pawn .tok.g6{width:58px;height:58px;font-size:33px}
+.app.game .pawn .tok.g7{width:60px;height:60px;font-size:34px}
+.rk .e.g5{box-shadow:0 0 0 2px #ff7a00,0 0 10px #ff3b30}
+.rk .e.g6{box-shadow:0 0 0 2px #fff,0 0 10px #63d9ff}
+.rk .e.g7{box-shadow:0 0 0 2px #ffd43b,0 0 10px #da77f2,0 0 16px #4dabf7}
+.dice.g5 .die{background:linear-gradient(145deg,#ffb000,#ff3b30);box-shadow:0 4px 0 #8f1200,0 0 22px #ff7a00}
+.dice.g5 .die i.p{background:#fff;box-shadow:none}
+.dice.g6 .die{background:linear-gradient(145deg,#fff,#7fe7ff 60%,#b9a4ff);box-shadow:0 4px 0 #3b6fb5,0 0 24px #9eeaff}
+.dice.g6 .die i.p{background:#2b1d5c;box-shadow:none}
+.dice.g7 .die{box-shadow:0 4px 0 #5f3dc4,0 0 16px #fff,0 0 34px #ffd43b}
+.seg.four{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg.four button{min-width:0}
+.tastebox{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#0004;font-size:13.5px;line-height:1.45}
+.tastebox b{color:var(--sun)}
 </style>
 </head>
 <body>
@@ -667,7 +738,10 @@ const STAGES = [
   {t:'탐험가',b:'⭐',d:'몸이 커지고 은빛 테두리가 생겼어요.'},
   {t:'대장',b:'🔥',d:'하얀 날개가 돋고 금빛 테두리가 됐어요.'},
   {t:'영웅',b:'👑',d:'왕관을 쓰고 금빛으로 빛나요.'},
-  {t:'전설',b:'🌈',d:'무지개 빛에 둘러싸인 전설이 됐어요.'}
+  {t:'전설',b:'🌈',d:'무지개 빛에 둘러싸인 전설이 됐어요.'},
+  {t:'신화',b:'🐲',d:'붉은 금빛 불꽃이 타오르는 신화가 됐어요.'},
+  {t:'초월',b:'💫',d:'푸른 별빛을 두른 초월자가 됐어요.'},
+  {t:'우주신',b:'🌌',d:'온 우주가 빛나는 우주신이 됐어요!'}
 ];   /* 우주여행 값 */
 const COLORS = ['#ff6b6b','#35c9dd','#f7b731','#a98bff','#6fd77f'];
 const EMO = ['👨‍🚀','👩‍🚀','🤖','👽','🐶','🐱','🦊','🦖','🐧','🦄','🐼','🐰','🚀','🛸','🐯','🐸','🐵','🦁','🐲','🐙','🦉','🐳','🦋','🐝','⚽','🏎️','👑','🌈','🍭','🎸'];
@@ -675,8 +749,20 @@ const DEF_NAMES = ['아빠','첫째','둘째','막내','엄마'];
 const LEVEL = ['깃발','기지','도시','우주 왕국'];
 const LEVEL_ICON = ['🚩','🏠','🏙️','🏰'];
 /* 통행료: 행성 값의 몇 배를 내는지 (깃발, 기지, 도시, 우주 왕국 순서) */
-const RATES = [[0.2,0.4,0.7,1.0],[0.3,0.6,1.0,1.5],[0.4,0.9,1.6,2.5]];
-const RATE_NAMES = ['순하게','보통','맵게'];
+const RATES = [[0.2,0.4,0.7,1.0],[0.3,0.6,1.0,1.5],[0.4,0.9,1.6,2.5],[0.5,1.2,2.2,3.5]];
+const RATE_NAMES = ['🍼 순한 맛','🍜 중간 맛','🌶️ 매운맛','🔥 핵매운맛'];
+/* 맛마다 다른 규칙. take: 남의 땅 사 오기, swap: 평행우주 행성 맞바꾸기, autoUp: 내 땅에 오면 건물 자동으로 짓기(별을 AUTO_KEEP 넘게 남길 수 있을 때만),
+   takeLaps: 지구를 몇 번 지나야 땅을 사 올 수 있는지, grow: 캐릭터가 자라는 재산 기준 */
+const AUTO_KEEP = 1000;
+const TASTE = [
+  {take:false, swap:false, autoUp:true,  takeLaps:99, grow:[6000, 7500, 9000, 11000, 13500, 16500, 20000], d:'고를 일이 거의 없어요. 행성은 자동으로 사고, 통행료도 자동으로 내고, 건물도 자동으로 지어요. <b>남의 땅 사 오기와 행성 맞바꾸기가 없어요.</b>'},
+  {take:true,  swap:true,  autoUp:false, takeLaps:2,  grow:[6500, 8500, 11000, 14000, 18000, 23000, 30000], d:'기본 규칙이에요. 건물은 직접 고르고, 지구를 2번 지나면 남의 땅을 사 올 수 있어요.'},
+  {take:true,  swap:true,  autoUp:false, takeLaps:2,  grow:[7000, 10000, 13000, 17000, 22000, 29000, 38000], d:'통행료가 세요. 큰돈이 오가서 역전이 자주 나와요.'},
+  {take:true,  swap:true,  autoUp:false, takeLaps:1,  grow:[8000, 12000, 16000, 22000, 30000, 40000, 55000], d:'통행료가 아주 세고, 지구를 1번만 지나도 남의 땅을 사 올 수 있어요.'}
+];
+const tasteNo = () => { const r = (S && S.rate != null) ? S.rate : setup.rate; return TASTE[r] ? r : 1; };
+const taste = () => TASTE[tasteNo()];
+const growAt = () => taste().grow;
 /* 64칸, 평면 나선 은하. 태양계 팔(0~31) → 웜홀 → 별과 은하 팔(32~63) → 다시 지구.
    k는 모양: rock 소행성, gas 가스 행성, comet 혜성, star 별, neb 성운, gal 은하. 블랙홀의 to는 짝꿍 화이트홀 칸 번호 */
 const TILES = [
@@ -917,7 +1003,7 @@ function checkCombos(){
 const upCost = i => TILES[i].p / 2;
 const worth = i => TILES[i].p + S.lv[i] * upCost(i);
 const asset = k => S.players[k].money + S.own.reduce((a,o,i) => a + (o===k ? worth(i) : 0), 0);
-const stage = p => { if(p.out) return 0; const a = asset(S.players.indexOf(p)); return GROW_AT.filter(v => a >= v).length; };
+const stage = p => { if(p.out) return 0; const a = asset(S.players.indexOf(p)); return growAt().filter(v => a >= v).length; };
 const alive = () => S.players.filter(p => !p.out);
 /* 지구를 지날 때마다 가진 행성 하나에 ★30씩 보너스를 받아요 */
 const planetCount = p => { const k = S.players.indexOf(p); return k < 0 ? 0 : S.own.filter(o => o === k).length; };
@@ -945,7 +1031,7 @@ function loadSetup(){
     if(new Set(setup.emo).size < 5) setup.emo = [0,1,2,3,4];
     if(d.count>=2 && d.count<=5) setup.count = d.count;
     if([20,30,0].includes(d.len)) setup.len = d.len;
-    if([0,1,2].includes(d.rate)) setup.rate = d.rate;
+    if([0,1,2,3].includes(d.rate)) setup.rate = d.rate;
   }catch(e){}
 }
 function clearSave(){ try{ localStorage.removeItem('space-land-game-v2'); }catch(e){} }
@@ -1013,9 +1099,9 @@ function renderSetup(){
       <p class="hint">동그란 말을 누르면 캐릭터 30가지 중에서 고를 수 있어요.</p></div>
     <div class="card"><h2>얼마나 오래 할까요?</h2>
       <div class="seg">${lens.map(l => `<button data-len="${l[0]}" aria-pressed="${setup.len===l[0]}">${l[1]}<small>${l[2]}</small></button>`).join('')}</div></div>
-    <div class="card"><h2>통행료는 얼마나 세게?</h2>
-      <div class="seg">${RATE_NAMES.map((r,j) => `<button data-rate="${j}" aria-pressed="${setup.rate===j}">${r}<small>왕국 통행료 ${RATES[j][3]}배</small></button>`).join('')}</div>
-      <p class="hint">남의 땅에 걸렸을 때 내는 별이에요. 건물이 클수록 많이 내요.</p></div>
+    <div class="card"><h2>어떤 맛으로 할까요?</h2>
+      <div class="seg four">${RATE_NAMES.map((r,j) => `<button data-rate="${j}" aria-pressed="${setup.rate===j}">${r}<small>통행료 최대 ${RATES[j][3]}배</small></button>`).join('')}</div>
+      <p class="tastebox">${TASTE[setup.rate].d}</p></div>
     <div class="acts"><button class="btn" id="rules">규칙 보기</button><button class="btn go" id="start">순서 정하러 가기 ▶</button></div>
     <button class="mini" id="gohome" style="align-self:center">◀ 처음 화면으로</button>
   </div>`;
@@ -1199,7 +1285,7 @@ function render(){
   const rows = rank.map((r,j) => `<div class="rk${r.k===leader?' top':''}${r.k===S.turn&&S.phase==='play'?' on':''}${r.q.out?' out':''}" data-k="${r.k}" style="--pc:${r.q.color}">
     <span class="r">${r.q.out ? '탈락' : (j+1)+'등'}</span><span class="e g${stage(r.q)}">${emoH(r.q.emo)}</span>
     <span class="n">${esc(r.q.name)}${(online && r.q.id===myId) ? ' 📱' : ''}${(r.q.hand && r.q.hand.length) ? ' 🃏'+r.q.hand.length : ''}${STAGES[stage(r.q)].b ? ' '+STAGES[stage(r.q)].b : ''}${r.q.shield?' 🛡️':''}${r.q.escape?' 🔑':''}</span>
-    <span class="s">${r.q.out ? '' : `<b>${won(r.a)}</b><small>🚩${S.own.filter(o => o===r.k).length} · 별 ${won(r.q.money)}</small>`}</span></div>`).join('');
+    <span class="s">${r.q.out ? '' : `<b>${won(r.a)}</b><small>🚩${S.own.filter(o => o===r.k).length} 💰${Math.round(r.q.money).toLocaleString('en-US')}</small>`}</span></div>`).join('');
   let acts = '';
   if(S.aw==='roll') acts = `<button class="btn go" data-act="roll">${S.bonus ? `🎲 ${S.bonus}! 한 번 더 굴리기` : '🎲 주사위 굴리기'}</button>`;
   else if(S.aw==='up') acts = `<button class="btn go" data-act="up">${LEVEL[S.lv[p.pos]+1]} 짓기 ${won(upCost(p.pos))}</button><button class="btn" data-act="pass">안 짓기</button>`;
@@ -1210,7 +1296,7 @@ function render(){
   else acts = `<button class="btn" disabled>이동하는 중…</button>`;
   if(online && !canAct()){
     acts = S.phase!=='play' ? `<button class="btn" disabled>게임 끝!</button>`
-      : `<button class="btn" disabled>⏳ ${esc(p.name)} 차례</button>${isHost() ? `<button class="btn" data-act="proxy">대신 하기</button>` : ''}`;
+      : `<button class="btn" disabled>⏳ ${esc(p.name)} 차례</button>`;
   }
   findMove();
   camTarget();
@@ -1229,11 +1315,12 @@ function render(){
   const rs = app.querySelector('.rkrow'), rsx = rs ? rs.scrollLeft : 0;
   app.innerHTML = `<div class="hud-top">
       <div class="rkrow">${rows}</div>
-      <div class="minis"><button class="mini" id="viewall" aria-pressed="${viewAll}">${viewAll ? '🎯 말 따라가기' : '🗺️ 전체 보기'}</button><button class="mini" id="rules">규칙</button><button class="mini" id="mute" aria-pressed="${muted}">${muted?'소리 켜기':'소리 끄기'}</button><button class="mini" id="newgame">${online ? '나가기' : '새 게임'}</button></div>
+      <div class="minis">${(online && isHost() && !canAct() && S.phase==='play') ? `<button class="mini proxy" data-act="proxy" title="자리를 비운 사람 대신 이번 차례를 진행해요">🙋 ${esc(p.name)} 대신 하기</button>` : ''}<button class="mini" id="viewall" aria-pressed="${viewAll}">${viewAll ? '🎯 말 따라가기' : '🗺️ 전체 보기'}</button><button class="mini" id="rules">규칙</button><button class="mini" id="mute" aria-pressed="${muted}">${muted?'소리 켜기':'소리 끄기'}</button><button class="mini" id="newgame">${online ? '나가기' : '새 게임'}</button></div>
     </div>
     <div class="stage" id="stage">
       <div class="cam${viewAll ? ' all' : ''}"><div class="board" id="board"><div class="plate"></div>${ROAD}${TILES.map((_,i) => tileHTML(i)).join('')}</div></div>
       <div class="stageinfo">${info}</div>
+      <div class="zoomer"><button class="zb" id="zin" aria-label="판 크게 보기">＋</button><button class="zb" id="zout" aria-label="판 작게 보기">－</button><button class="zb zr" id="zreset" aria-label="크기 처음으로">⟲</button></div>
     </div>
     <div class="hud-bot" style="--pc:${p.color}">
       <div class="turnrow">
@@ -1355,9 +1442,9 @@ function parallelPop(){
   const rows = S.players.map((q,j) => (j===k || q.out) ? '' : `<div class="orow" style="--pc:${q.color}">
     <span class="e">${q.emo}</span><span class="n">${esc(q.name)}<small>행성 ${cnt(j)}개</small></span>
     <button class="btn go" data-pop="parPos" data-j="${j}">자리</button>
-    <button class="btn go" data-pop="parSwap" data-j="${j}" ${(cnt(j) && cnt(k)) ? '' : 'disabled'}>행성</button></div>`).join('');
+    ${taste().swap ? `<button class="btn go" data-pop="parSwap" data-j="${j}" ${(cnt(j) && cnt(k)) ? '' : 'disabled'}>행성</button>` : ''}</div>`).join('');
   openPop(`<h2>🪞 평행우주</h2><p><b>${esc(p.name)}</b>, 누구와 무엇을 바꿀까요?</p>
-    <p class="hint"><b>자리</b>는 서 있는 칸을 서로 바꿔요. <b>행성</b>은 서로의 행성을 무작위로 하나씩 맞바꿔요. 건물도 같이 가요.</p>
+    <p class="hint"><b>자리</b>는 서 있는 칸을 서로 바꿔요.${taste().swap ? ' <b>행성</b>은 서로의 행성을 무작위로 하나씩 맞바꿔요. 건물도 같이 가요.' : ''}</p>
     ${rows}<div class="acts"><button class="btn" data-pop="parSkip">안 바꾸기</button></div>`, true);
 }
 function parallelDo(j, kind){
@@ -1655,8 +1742,15 @@ async function land(){
         sfx.coin(); speak(`${p.name}, ${T.n} 구매`);
       }else say(`<b>${T.n}</b>에 도착! 별이 모자라서 살 수 없어요.`);
     }else if(o===k){
-      if(S.lv[i]<3 && p.money >= upCost(i)){ S.aw = 'up'; say(`내 땅 <b>${T.n}</b>에 왔어요. ${won(upCost(i))}에 <b>${LEVEL[S.lv[i]+1]}</b>을(를) 지을까요? 통행료가 올라가요.`); render(); return; }
-      say(`내 땅 <b>${T.n}</b>에서 편히 쉬어요.`);
+      if(taste().autoUp){
+        if(S.lv[i] < 3 && p.money >= upCost(i) + AUTO_KEEP){
+          const c = upCost(i); p.money -= c; S.lv[i]++;
+          say(`내 땅 <b>${T.n}</b>에 왔어요. ${won(c)}에 <b>${LEVEL[S.lv[i]]}</b>을(를) 지었어요! 통행료가 ${won(rent(i))}이 됐어요.`); sfx.good();
+          if(calm || !document.body.animate) flash(`${p.emo} ${esc(p.name)}`, `${T.n}에 ${LEVEL[S.lv[i]]}!`, p.color);
+          else buildFx(i, LEVEL_ICON[S.lv[i]], p.color, `${esc(p.name)} · ${T.n}에 ${LEVEL[S.lv[i]]}!`);
+        }else say(`내 땅 <b>${T.n}</b>에서 편히 쉬어요.`);
+      }else if(S.lv[i]<3 && p.money >= upCost(i)){ S.aw = 'up'; say(`내 땅 <b>${T.n}</b>에 왔어요. ${won(upCost(i))}에 <b>${LEVEL[S.lv[i]+1]}</b>을(를) 지을까요? 통행료가 올라가요.`); render(); return; }
+      else if(!taste().autoUp) say(`내 땅 <b>${T.n}</b>에서 편히 쉬어요.`);
     }else{
       const r = rent(i), q = S.players[o];
       if(S.dblFree){
@@ -1674,7 +1768,7 @@ async function land(){
         flash(`${q.emo} ${esc(q.name)}`, `통행료 ${won(r)} 받음!`, q.color);
       }
       const tp = takePrice(i);
-      if(!S.dblFree && !p.out && (p.laps||0) >= TAKEOVER_LAPS && S.lv[i] < 3 && p.money >= tp){
+      if(taste().take && !S.dblFree && !p.out && (p.laps||0) >= taste().takeLaps && S.lv[i] < 3 && p.money >= tp){
         S.aw = 'take';
         S.msg += ` 주사위 대결로 이 땅을 사 올 수 있어요. 이기면 <b>${won(tp)}</b>, 지면 2배예요.`;
         render(); return;
@@ -1985,8 +2079,9 @@ function showRules(){
     <li>칸 아래 띠 색이 같은 행성끼리는 한 가족이에요. 한 사람이 가족을 모두 가지면 콤보! 통행료가 2배(목성 가족, 성운, 은하는 3배)가 돼요.</li>
     <li>우주여행 칸(🎫)에 서면 ★${TRAVEL_FEE}을 내고 가고 싶은 칸을 눌러 어디든 갈 수 있어요. 앞으로만 가고, 지구를 지나면 월급도 받아요.</li>
     <li>게임을 시작할 때 두 팔 중 하나가 무작위로 축제 구역(🎉)이 돼요. 그 팔의 행성은 통행료가 1.5배예요.</li>
-    <li>재산이 ${GROW_AT.map(won).join(', ')}을 넘을 때마다 캐릭터가 자라요. 탐험가 ⭐ → 대장 🔥 → 영웅 👑 → 전설 🌈 순서예요. 재산이 줄면 눈물을 흘리며 다시 작아져요. 등급이 오르면 주사위도 은빛, 금빛, 불꽃, 무지개로 바뀌어요.</li>
-    <li>지구를 ${TAKEOVER_LAPS}번 지난 사람은 남의 땅에서 통행료를 낸 뒤 그 땅을 사 올 수 있어요. 땅 주인과 주사위 대결을 해서 이기면 행성 값과 건물 값을 합친 것의 ${TAKEOVER_RATE}배, 지면 그 2배에 살 수 있고, 포기해도 돼요. 우주 왕국은 못 사요.</li>
+    <li>재산이 늘 때마다 캐릭터가 자라요: ${STAGES.slice(1).map((s, j) => `${s.t} ${s.b} ${won(growAt()[j])}`).join(' → ')}. 기준은 고른 맛(${RATE_NAMES[tasteNo()]})마다 달라요. 재산이 줄면 눈물을 흘리며 다시 작아져요.</li>
+    <li>맛: ${RATE_NAMES.map((r, j) => `<b>${r}</b> ${TASTE[j].d.replace(/<\/?b>/g, '')}`).join(' / ')}</li>
+    <li>(순한 맛에는 없어요) 지구를 ${taste().takeLaps > 9 ? TAKEOVER_LAPS : taste().takeLaps}번 지난 사람은 남의 땅에서 통행료를 낸 뒤 그 땅을 사 올 수 있어요. 땅 주인과 주사위 대결을 해서 이기면 행성 값과 건물 값을 합친 것의 ${TAKEOVER_RATE}배, 지면 그 2배에 살 수 있고, 포기해도 돼요. 우주 왕국은 못 사요.</li>
     <li>${MARKET_EVERY}번째, ${MARKET_EVERY*2}번째처럼 ${MARKET_EVERY}번째 차례마다 우주 뉴스가 나와요. 부동산 폭등(통행료 2배), 피버 타임(3배), 부동산 하락(절반), 행성 세일, 주식 하락, 주식 대박 중 하나예요. 통행료 배수는 월급, 지구 선물, 퀴즈와 미션 상금, 보물행성에도 똑같이 적용돼요.</li>
     <li>보물행성(💎)에서는 주사위 두 개를 굴려요. 합이 ${LUCK_NEED} 이상이거나 더블이면 상금이 2배, 3배, ${LUCK_MAX}배로 오르고, 중간에 멈춰서 받아 갈 수 있어요. 실패하면 기본 ★${LUCK_BASE}만 받아요.</li>
     <li>양자 상자(📦)는 열면 주사위가 홀수일 때 가진 별이 2배, 짝수일 때 절반이 돼요. 한 번에 최대 ★${QBOX_CAP}까지만 바뀌고, 안 열어도 돼요.</li>
@@ -2147,7 +2242,7 @@ function cleanState(d){
   s.turn = Math.min(s.players.length - 1, Math.max(0, int(s.turn)));
   s.round = Math.max(1, int(s.round, 1));
   s.max = [20, 30, 0].includes(s.max) ? s.max : 30;
-  s.rate = [0, 1, 2].includes(s.rate) ? s.rate : 1;
+  s.rate = [0, 1, 2, 3].includes(s.rate) ? s.rate : 1;
   s.phase = s.phase === 'end' ? 'end' : 'play';
   s.aw = ['roll','up','take','pickbuild','travel','next','moving','done'].includes(s.aw) ? s.aw : 'next';
   s.bonus = ['더블','카드'].includes(s.bonus) ? s.bonus : '';
@@ -2329,7 +2424,7 @@ function startOnline(){
   for(let i = ss.length - 1; i > 0; i--){ const j = rnd(i + 1); [ss[i], ss[j]] = [ss[j], ss[i]]; }
   const o = room.opts || {};
   setup.len = [20, 30, 0].includes(o.len) ? o.len : 30;
-  setup.rate = [0, 1, 2].includes(o.rate) ? o.rate : 1;
+  setup.rate = [0, 1, 2, 3].includes(o.rate) ? o.rate : 1;
   const used = new Set();
   const players = ss.map((x, k) => {
     let e = x.emo; while(used.has(e)) e = (e + 1) % EMO.length; used.add(e);
@@ -2382,8 +2477,9 @@ function renderLobby(){
   const lens = [[20,'짧게','각자 20번'],[30,'보통','각자 30번'],[0,'끝까지','한 명 남을 때까지']];
   const opts = host ? `<div class="card"><h2>얼마나 오래 할까요?</h2>
       <div class="seg">${lens.map(l => `<button data-olen="${l[0]}" aria-pressed="${o.len === l[0]}">${l[1]}<small>${l[2]}</small></button>`).join('')}</div>
-      <h2>통행료는 얼마나 세게?</h2>
-      <div class="seg">${RATE_NAMES.map((r, j) => `<button data-orate="${j}" aria-pressed="${o.rate === j}">${r}<small>왕국 ${RATES[j][3]}배</small></button>`).join('')}</div></div>` : '';
+      <h2>어떤 맛으로 할까요?</h2>
+      <div class="seg four">${RATE_NAMES.map((r, j) => `<button data-orate="${j}" aria-pressed="${o.rate === j}">${r}<small>최대 ${RATES[j][3]}배</small></button>`).join('')}</div>
+      <p class="tastebox">${(TASTE[o.rate] || TASTE[1]).d}</p></div>` : `<div class="card"><h2>${RATE_NAMES[TASTE[o.rate] ? o.rate : 1]}</h2><p class="tastebox">${(TASTE[o.rate] || TASTE[1]).d}</p></div>`;
   app.innerHTML = `<div class="setup">
     ${heroHTML('모두 들어오면 방장이 시작해요.')}
     <div class="card"><h2>방 번호</h2><div class="code">${esc(code)}</div>
@@ -2490,8 +2586,20 @@ function stepRender(){
   camLast = t;
   save();
 }
+/* 확대·축소: 말 따라가기와 전체 보기가 따로 기억해요 (기기마다 저장) */
+const ZDEF = {f:0.8, a:1}, ZLIM = {f:[0.3, 2], a:[1, 5]};
+let zf = {...ZDEF}, panAll = [0, 0];
+try{ const z = JSON.parse(localStorage.getItem('space-land-zoom') || 'null'); if(z && z.f > 0 && z.a > 0) zf = {f:Math.max(ZLIM.f[0], Math.min(ZLIM.f[1], +z.f)), a:Math.max(ZLIM.a[0], Math.min(ZLIM.a[1], +z.a))}; }catch(e){}
+function setZoom(mult, abs){
+  const k = viewAll ? 'a' : 'f';
+  zf[k] = Math.max(ZLIM[k][0], Math.min(ZLIM[k][1], abs != null ? abs : zf[k] * mult));
+  if(viewAll && zf.a <= 1.001) panAll = [0, 0];
+  try{ localStorage.setItem('space-land-zoom', JSON.stringify(zf)); }catch(e){}
+  const bd = $('#board');
+  if(bd){ bd.parentNode.style.setProperty('--z', camZoom().toFixed(3)); if(viewAll){ const t = camTarget(); bd.classList.remove('glide'); bd.style.setProperty('--fx', t[0] + 'px'); bd.style.setProperty('--fy', t[1] + 'px'); camLast = t; } }
+}
 function camTarget(){
-  if(viewAll) return [BW / 2, BW / 2, LAYERS[1].z];
+  if(viewAll) return [BW / 2 + panAll[0], BW / 2 + panAll[1], LAYERS[1].z];
   if(peek >= 0 && (S.aw === 'moving' || peekTK !== turnKey())) peek = -1;
   const i = peek >= 0 ? peek : dpos(S.turn), key = S.turn + ':' + i;
   if(key !== camKey){ camKey = key; pan = [0, 0]; viewLy = null; }
@@ -2500,7 +2608,7 @@ function camTarget(){
 }
 function camZoom(){
   const st = $('#stage'), w = st ? st.clientWidth : window.innerWidth, h = st ? st.clientHeight : window.innerHeight * 0.5;
-  return viewAll ? Math.min(w / (BW * 1.06), h / (BW * 1.06)) : Math.max(0.72, Math.min(1.3, w / 440));
+  return (viewAll ? Math.min(w / (BW * 1.06), h / (BW * 1.06)) * zf.a : Math.max(0.72, Math.min(1.3, w / 440)) * zf.f);
 }
 /* 판을 다시 그리기 직전에, 지금 카메라가 어디까지 왔는지 적어 둬요 */
 function camSnap(){
@@ -2672,21 +2780,41 @@ function handHTML(){
     <div class="hcards">${items}${cards || (items ? '' : '<span class="hint">행성을 사거나 별똥별 칸에 서면 여기에 카드가 생겨요.</span>')}</div></div>`;
 }
 /* 판을 손가락으로 끌어서 둘러보기 */
+/* 손가락 두 개로 벌리고 오므리면 확대·축소, 하나로 끌면 둘러보기 */
+const pts = new Map(); let pinch = null;
 app.addEventListener('pointerdown', e => {
-  if(viewAll || !e.target.closest || !e.target.closest('.stage')) return;
-  drag = {x:e.clientX, y:e.clientY, px:pan[0], py:pan[1], moved:false};
+  if(!e.target.closest || !e.target.closest('.stage') || e.target.closest('.zoomer')) return;
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if(pts.size === 2){ const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z:zf[viewAll ? 'a' : 'f']}; if(drag) drag.moved = true; drag = null; return; }
+  if(viewAll && zf.a <= 1.001) return;
+  drag = viewAll ? {x:e.clientX, y:e.clientY, px:panAll[0], py:panAll[1], moved:false} : {x:e.clientX, y:e.clientY, px:pan[0], py:pan[1], moved:false};
 });
 window.addEventListener('pointermove', e => {
+  if(pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if(pinch && pts.size >= 2 && S){ const [a, b] = [...pts.values()]; setZoom(1, pinch.z * (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1) / pinch.d); dragged = true; return; }
   if(!drag || !S) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if(!drag.moved && Math.hypot(dx, dy) < 8) return;
   drag.moved = true;
-  /* 판 어디든 끝까지 갈 수 있게: 끌어서 보는 곳이 판 안에만 있으면 돼요 */
-  const z = camZoom(), t0 = camTarget(), bx = t0[0] - pan[0], by = t0[1] - pan[1];
-  pan = [Math.max(0, Math.min(BW, bx + drag.px - dx / z)) - bx, Math.max(0, Math.min(BW, by + drag.py - dy / z)) - by];
+  const z = camZoom();
+  if(viewAll){
+    panAll = [Math.max(-BW / 2, Math.min(BW / 2, drag.px - dx / z)), Math.max(-BW / 2, Math.min(BW / 2, drag.py - dy / z))];
+  }else{
+    /* 판 어디든 끝까지 갈 수 있게: 끌어서 보는 곳이 판 안에만 있으면 돼요 */
+    const t0 = camTarget(), bx = t0[0] - pan[0], by = t0[1] - pan[1];
+    pan = [Math.max(0, Math.min(BW, bx + drag.px - dx / z)) - bx, Math.max(0, Math.min(BW, by + drag.py - dy / z)) - by];
+  }
   const bd = $('#board');
   if(bd){ bd.classList.remove('glide'); const t = camTarget(); bd.style.setProperty('--fx', t[0] + 'px'); bd.style.setProperty('--fy', t[1] + 'px'); camLast = t; }
 });
+const ptEnd = e => { pts.delete(e.pointerId); if(pts.size < 2){ if(pinch) setTimeout(() => { dragged = false; }, 80); pinch = null; } };
+window.addEventListener('pointerup', ptEnd); window.addEventListener('pointercancel', ptEnd);
+app.addEventListener('wheel', e => { if(!S || !e.target.closest || !e.target.closest('.stage')) return; e.preventDefault(); setZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12); }, {passive:false});
+app.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.zb'); if(!b) return;
+  e.stopPropagation();
+  if(b.id === 'zin') setZoom(1.25); else if(b.id === 'zout') setZoom(1 / 1.25); else { panAll = [0, 0]; pan = [0, 0]; setZoom(1, ZDEF[viewAll ? 'a' : 'f']); if(!viewAll){ const bd = $('#board'), t = camTarget(); if(bd){ bd.style.setProperty('--fx', t[0] + 'px'); bd.style.setProperty('--fy', t[1] + 'px'); camLast = t; } } }
+}, true);
 window.addEventListener('pointerup', () => { if(drag && drag.moved){ dragged = true; setTimeout(() => { dragged = false; }, 60); } drag = null; });
 window.addEventListener('pointercancel', () => { drag = null; });
 app.addEventListener('click', e => { if(dragged){ dragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
@@ -2964,7 +3092,7 @@ veil.addEventListener('click', e => {
   if(b && b.dataset.pop==='qOpen'){ quantumOpen(); return; }
   if(b && b.dataset.pop==='qDone'){ if(qbox && qbox.st==='roll') return; if(qbox && qbox.st==='ready') say(`<b>${esc(cur().name)}</b>은(는) 양자 상자를 열지 않았어요.`); qbox = null; closePop(); render(); runEvents(); return; }
   if(b && b.dataset.pop==='parPos'){ parallelDo(+b.dataset.j, 'pos'); return; }
-  if(b && b.dataset.pop==='parSwap'){ parallelDo(+b.dataset.j, 'swap'); return; }
+  if(b && b.dataset.pop==='parSwap'){ if(taste().swap) parallelDo(+b.dataset.j, 'swap'); return; }
   if(b && b.dataset.pop==='parSkip'){ parallelDo(-1, 'skip'); return; }
   if(b && b.dataset.pop==='luckRoll'){ luckRoll(); return; }
   if(b && b.dataset.pop==='luckTake'){ luckTake(); return; }
