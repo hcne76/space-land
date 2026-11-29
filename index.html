@@ -643,6 +643,29 @@ body{background:
 .zb:active{transform:translateY(2px);box-shadow:0 1px 0 #0007}
 .zb.zr{font-size:18px;opacity:.85}
 .zb:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* ===== 내 캐릭터 ===== */
+.merow{display:flex;gap:12px;align-items:center}
+.meface{position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid var(--sun);display:grid;place-items:center;font-size:26px}
+.meface.big{width:84px;height:84px;font-size:50px;border-width:4px}
+.meface .ci{width:88%;height:88%;object-fit:contain}
+.meface i{position:absolute;right:-8px;bottom:-8px;font-style:normal;font-size:.62em;line-height:1;filter:drop-shadow(0 1px 0 #0008)}
+.meinfo{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.meinfo b{font-family:var(--display);font-size:22px;color:var(--sun)}
+.meinfo span{font-size:15px}
+.meinfo small{font-size:12px;color:var(--muted)}
+.mebar{height:12px;border-radius:8px;background:#0006;border:2px solid var(--line);overflow:hidden;margin:3px 0}
+.mebar i{display:block;height:100%;background:linear-gradient(90deg,#ffd04a,#ff8a5c);border-radius:6px}
+.megrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 10px}
+.mepick{position:relative;aspect-ratio:1;border-radius:12px;border:2px solid var(--line);background:#0003;color:var(--ink);font-size:22px;display:grid;place-items:center;padding:0;cursor:pointer;min-width:0}
+.mepick .ci{width:80%;height:80%;object-fit:contain}
+.mepick[aria-pressed="true"]{border-color:var(--sun);background:#ffd04a33;box-shadow:0 0 0 2px var(--sun)}
+.mepick:disabled{opacity:.45;cursor:default}
+.mepick small{position:absolute;bottom:1px;left:0;right:0;font-size:9px;text-align:center}
+.mepick:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.mecard .prow{display:flex;gap:8px}
+.mecard .prow input{min-width:0;flex:1}
+.app.game .pawn .tok .dc{position:absolute;left:-9px;bottom:-8px;font-size:17px;line-height:1;font-style:normal;z-index:2;filter:drop-shadow(0 1px 0 #0008)}
 /* 온라인 대기실 */
 .code{font-family:var(--display);font-size:56px;line-height:1.1;letter-spacing:10px;text-align:center;color:var(--sun);font-variant-numeric:tabular-nums}
 .emo.seat{display:grid;place-items:center}
@@ -700,6 +723,8 @@ body{background:
 .seg.four button{min-width:0}
 .tastebox{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:#0004;font-size:13.5px;line-height:1.45}
 .tastebox b{color:var(--sun)}
+#autobar{position:fixed;left:50%;top:max(96px,18vh);transform:translateX(-50%);z-index:60;max-width:92vw;padding:7px 14px;border-radius:999px;background:#d63a33;color:#fff;border:2.5px solid #fff;font:700 14px/1.2 var(--display);box-shadow:0 4px 0 #0006;pointer-events:none;text-align:center}
+#autobar[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -778,7 +803,7 @@ const TILES = [
   {t:'mission',n:'미션',i:'🎪',d:'미션 카드를 뽑아요. 몸으로 하는 벌칙, 선물, 방패가 섞여 있어요.'},
   {t:'prop',n:'세레스',p:160,a:'#cfd6de',b:'#66707c'},
   {t:'prop',n:'베스타',p:170,a:'#e9e2d0',b:'#8a8372',k:'rock'},
-  {t:'prop',n:'팔라스',p:170,a:'#c7cfe0',b:'#5d6880',k:'rock'},
+  {t:'base',n:'건설 기지',i:'🏗️',d:'내 행성 가운데 하나를 골라 건물을 지을 수 있어요. 그 행성에 서 있지 않아도 돼요.'},
   {t:'white',n:'화이트홀 A',d:'블랙홀 A에 빠진 사람이 나오는 곳이에요. 직접 밟으면 아무 일도 없어요. 화이트홀은 과학자들이 상상한 천체로, 아직 발견된 적은 없어요.'},
   {t:'prop',n:'프시케',p:180,a:'#f1e3c2',b:'#8f7a4a',k:'rock'},
   {t:'prop',n:'에로스',p:180,a:'#e6c9a8',b:'#8a5f3c',k:'rock'},
@@ -810,7 +835,7 @@ const TILES = [
   {t:'prop',n:'마케마케',p:380,a:'#e9b99a',b:'#8f4f33'},
   {t:'white',n:'화이트홀 B',d:'블랙홀 B에 빠진 사람이 나오는 곳이에요. 직접 밟으면 아무 일도 없어요. 화이트홀은 과학자들이 상상한 천체로, 아직 발견된 적은 없어요.'},
   {t:'prop',n:'세드나',p:390,a:'#ff9d8a',b:'#8f2f2a'},
-  {t:'prop',n:'아로코스',p:400,a:'#e8a58c',b:'#7d3f30',k:'rock'},
+  {t:'base',n:'건설 기지',i:'🏗️',d:'내 행성 가운데 하나를 골라 건물을 지을 수 있어요. 그 행성에 서 있지 않아도 돼요.'},
   {t:'luck',n:'보물행성',i:'💎',d:'보물행성에 도착! 주사위로 보물 상자를 열어요. 두 주사위의 합이 7 이상이거나 더블이면 성공이에요. 성공할 때마다 상금이 2배, 3배, 4배로 오르고, 실패하면 기본 ★100만 받아요.'},
   {t:'prop',n:'엥케혜성',p:420,a:'#bff3ff',b:'#4aa3c7',k:'comet'},
   {t:'prop',n:'헤일밥혜성',p:430,a:'#e2f0ff',b:'#6f8fd6',k:'comet'},
@@ -1008,9 +1033,30 @@ const alive = () => S.players.filter(p => !p.out);
 /* 지구를 지날 때마다 가진 행성 하나에 ★30씩 보너스를 받아요 */
 const planetCount = p => { const k = S.players.indexOf(p); return k < 0 ? 0 : S.own.filter(o => o === k).length; };
 const planetBonus = p => amt(PLANET_BONUS) * planetCount(p);
-const bonusTag = p => planetCount(p) ? ` + 행성 보너스 ${won(planetBonus(p))}(행성 ${planetCount(p)}개)` : '';
+const bonusTag = p => (planetCount(p) ? ` + 행성 보너스 ${won(planetBonus(p))}(행성 ${planetCount(p)}개)` : '') + (lastAid ? ` + 💪 응원 지원금 ${won(lastAid)}` : '');
+/* 응원 지원금: 지구를 지날 때 재산이 혼자 꼴찌면 월급의 절반을 더 받아요 */
+const AID_RATE = 0.5;
+let lastAid = 0;
+function aidFor(p){
+  const k = S.players.indexOf(p), A = alive();
+  if(k < 0 || A.length < 2) return 0;
+  const mine = asset(k);
+  return S.players.every((q, j) => j === k || q.out || asset(j) > mine) ? Math.round(salaryNow(p) * AID_RATE / 10) * 10 : 0;
+}
+/* 순한 맛: 지을 수 있는 가장 싼 건물 하나를 자동으로 지어요 (별 AUTO_KEEP은 남겨요) */
+function autoBuildOne(k){
+  const p = S.players[k];
+  const c = TILES.map((_, j) => j).filter(j => canBuild(j, k) && p.money - upCost(j) >= AUTO_KEEP).sort((a, b) => upCost(a) - upCost(b))[0];
+  if(c == null) return false;
+  p.money -= upCost(c); S.lv[c]++;
+  S.msg += ` 🏗️ <b>${TILES[c].n}</b>에 <b>${LEVEL[S.lv[c]]}</b>을(를) 지었어요!`;
+  if(!(calm || !document.body.animate)) buildFx(c, LEVEL_ICON[S.lv[c]], p.color, `${esc(p.name)} · ${TILES[c].n}에 ${LEVEL[S.lv[c]]}!`);
+  return true;
+}
 function lapUp(p){
-  p.laps = (p.laps||0) + 1; p.money += salaryNow(p) + planetBonus(p);
+  lastAid = aidFor(p);
+  p.laps = (p.laps||0) + 1; p.money += salaryNow(p) + planetBonus(p) + lastAid;
+  if(p === cur()) S.lapBuild = true;
   S.earthPending = true;
   if(!S.cometDone && p.laps + 1 >= COMET_LAP) S.cometPending = true;
 }
@@ -1284,7 +1330,7 @@ function render(){
   leader = (liveRank.length && (liveRank.length===1 || liveRank[0].a > liveRank[1].a)) ? liveRank[0].k : -1;
   const rows = rank.map((r,j) => `<div class="rk${r.k===leader?' top':''}${r.k===S.turn&&S.phase==='play'?' on':''}${r.q.out?' out':''}" data-k="${r.k}" style="--pc:${r.q.color}">
     <span class="r">${r.q.out ? '탈락' : (j+1)+'등'}</span><span class="e g${stage(r.q)}">${emoH(r.q.emo)}</span>
-    <span class="n">${esc(r.q.name)}${(online && r.q.id===myId) ? ' 📱' : ''}${(r.q.hand && r.q.hand.length) ? ' 🃏'+r.q.hand.length : ''}${STAGES[stage(r.q)].b ? ' '+STAGES[stage(r.q)].b : ''}${r.q.shield?' 🛡️':''}${r.q.escape?' 🔑':''}</span>
+    <span class="n">${esc(r.q.name)}${r.q.deco || ''}${(online && r.q.id===myId) ? ' 📱' : ''}${(r.q.hand && r.q.hand.length) ? ' 🃏'+r.q.hand.length : ''}${STAGES[stage(r.q)].b ? ' '+STAGES[stage(r.q)].b : ''}${r.q.shield?' 🛡️':''}${r.q.escape?' 🔑':''}</span>
     <span class="s">${r.q.out ? '' : `<b>${won(r.a)}</b><small>🚩${S.own.filter(o => o===r.k).length} 💰${Math.round(r.q.money).toLocaleString('en-US')}</small>`}</span></div>`).join('');
   let acts = '';
   if(S.aw==='roll') acts = `<button class="btn go" data-act="roll">${S.bonus ? `🎲 ${S.bonus}! 한 번 더 굴리기` : '🎲 주사위 굴리기'}</button>`;
@@ -1368,6 +1414,14 @@ function pay(k, amt, toK){
 
 function finishTurn(){
   const p = cur();
+  /* 지구를 지났거나 건설 기지에 섰으면 건물을 한 채 지을 수 있어요 */
+  if(S.lapBuild){
+    S.lapBuild = false;
+    if(!p.out && TILES.some((_, j) => canBuild(j, S.turn))){
+      if(taste().autoUp) autoBuildOne(S.turn);
+      else { S.aw = 'pickbuild'; S.msg += ` 🏗️ 건물을 한 채 지을 수 있어요. <b>건물을 지을 내 행성을 눌러요.</b>`; render(); return; }
+    }
+  }
   if(S.again && !p.out && !p.skip){ S.again = false; S.aw = 'roll'; S.bonus = S.dblFree ? '더블' : '카드'; S.msg += ` <b>${S.bonus}</b> 덕분에 한 번 더 굴려요!`; }
   else { S.again = false; S.aw = 'next'; S.bonus = ''; }
   if(alive().length <= 1){ render(); endGame(); return; }
@@ -1723,8 +1777,8 @@ async function land(){
   const nm = `<b>${esc(p.name)}</b>`;
   if(T.t==='start'){
     sfx.good();
-    if((p.laps||0) >= EARTH_BUILD_LAPS && TILES.some((_,j) => canBuild(j,k))){
-      S.aw = 'pickbuild';
+    if(!taste().autoUp && (p.laps||0) >= EARTH_BUILD_LAPS && TILES.some((_,j) => canBuild(j,k))){
+      S.aw = 'pickbuild'; S.lapBuild = false;
       say(`${nm}이(가) 지구에 딱 도착! 월급 ${won(salaryNow(p))}${newsTag()}${bonusTag(p)}을 받았어요.${raiseTag(p)} <b>건물을 지을 내 행성을 눌러요.</b>`);
       speak('지구에 딱 도착! 건물을 지을 행성을 골라요');
       render(); return;
@@ -1777,6 +1831,9 @@ async function land(){
   }else if(T.t==='tax'){
     const note = pay(k, 100, -1);
     say(`우주선이 고장 났어요. 수리비 ${won(100)}을 냈어요.${note}`); sfx.bad();
+  }else if(T.t==='base'){
+    if(TILES.some((_,j) => canBuild(j,k))){ S.lapBuild = true; say(`${nm}이(가) <b>건설 기지</b>에 도착!`); sfx.good(); }
+    else say(`${nm}이(가) 건설 기지에 왔지만, 지금 지을 수 있는 건물이 없어요.`);
   }else if(T.t==='station'){
     p.money += STATION_GIFT; say(`우주정거장에서 쉬어 가요. 간식비 ${won(STATION_GIFT)}을 받았어요.`); sfx.good();
   }else if(T.t==='hole'){
@@ -2034,7 +2091,7 @@ function next(){
 
 /* ---------- 끝 ---------- */
 function endGame(){
-  S.phase = 'end'; S.aw = 'done';
+  S.phase = 'end'; S.aw = 'done'; setTimeout(meAward, 0);
   const rank = S.players.map((p,k) => ({p, a:p.out ? -1 : asset(k)})).sort((x,y) => y.a - x.a);
   render();
   sfx.good();
@@ -2070,6 +2127,9 @@ function showRules(){
     <li>남의 행성에 서면 주인에게 통행료를 내요.</li>
     <li>내 행성에 다시 서면 기지 → 도시 → 우주 왕국을 지어 통행료를 올려요.</li>
     <li>지구를 지날 때마다 월급 ★${SALARY}을 받아요. 지구를 ${RAISE_EVERY}번째, ${RAISE_EVERY*2}번째, ${RAISE_EVERY*3}번째 지날 때마다 월급이 20%씩 올라요. 가진 행성 하나마다 보너스 ★${PLANET_BONUS}도 같이 받아요.</li>
+    <li>자동 진행(온라인): 내 차례에 5초 동안 아무것도 안 누르면 5초를 센 뒤 자동으로 진행해요. 화면을 누르면 멈춰요. 차례인 사람의 기기가 꺼져 있으면 방장 기기가 20초 뒤에 대신 진행해요.</li>
+    <li>건물 짓는 길: 지구를 지날 때마다 내 행성 하나에 건물을 한 채 지을 수 있어요. 건설 기지(🏗️) 칸에 서도 지을 수 있어요. 내 땅에 다시 서도 지을 수 있어요.</li>
+    <li>응원 지원금: 지구를 지날 때 재산이 혼자 꼴찌면 월급의 절반을 더 받아요.</li>
     <li>별을 버는 다른 방법: 우주정거장 간식비 ★${STATION_GIFT}, 퀴즈 상금 ★${QUIZ_PRIZE}, 웜홀 이벤트, 별똥별 카드.</li>
     <li>지구를 ${EARTH_BUILD_LAPS}번 지난 뒤부터는, 지구에 딱 맞춰 서면 내 행성 중 하나를 골라 건물을 지을 수 있어요.</li>
     <li>별이 모자라면 가진 행성을 반값에 팔아요. 그래도 모자라면 탈락!</li>
@@ -2120,8 +2180,9 @@ function showTile(i){
 const NET_CLAUDE = {
   name:'claude', db:null,
   async init(){ try{ this.db = (await window.claude?.use?.('db')) ?? null; }catch(e){ this.db = null; } return !!this.db; },
-  room(c){
-    const ref = this.db.doc('rooms/' + c);
+  room(c){ return this.doc('rooms/' + c); },
+  doc(path){
+    const ref = this.db.doc(path);
     return {
       get: async () => { const s = await ref.get(); return s.exists ? s.data() : null; },
       create: d => ref.set(d),
@@ -2139,8 +2200,9 @@ const NET_FB = {
     if(!/^https?:\/\/[\w.:-]+$/.test(FB_URL)) return false;
     try{ const r = await fetch(FB_URL + '/rooms/0000.json?shallow=true'); return r.ok; }catch(e){ return false; }
   },
-  room(c){
-    const url = `${FB_URL}/rooms/${encodeURIComponent(c)}.json`;
+  room(c){ return this.doc('rooms/' + c); },
+  doc(path){
+    const url = `${FB_URL}/${path.split('/').map(encodeURIComponent).join('/')}.json`;
     const send = async (method, d) => { const r = await fetch(url, {method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)}); if(!r.ok) throw new Error('firebase ' + r.status); };
     return {
       get: async () => { const r = await fetch(url); if(!r.ok) throw new Error('firebase ' + r.status); return await r.json(); },
@@ -2234,7 +2296,7 @@ function cleanState(d){
   const int = (v, def) => Math.trunc(num(v, def));
   s.players = s.players.slice(0, 5).map((p, k) => { p = p || {}; return {
     name:String(p.name || '').slice(0, 6) || DEF_NAMES[k], emo:EMO.includes(p.emo) ? p.emo : EMO[k], color:COLORS.includes(p.color) ? p.color : COLORS[k],
-    money:num(p.money), pos:((int(p.pos) % N) + N) % N, skip:int(p.skip), shield:int(p.shield), escape:int(p.escape), laps:int(p.laps), out:!!p.out, id:String(p.id || '').slice(0, 40),
+    money:num(p.money), pos:((int(p.pos) % N) + N) % N, skip:int(p.skip), shield:int(p.shield), escape:int(p.escape), laps:int(p.laps), out:!!p.out, id:String(p.id || '').slice(0, 40), deco:DECO_OK(p.deco),
     hand:Array.isArray(p.hand) ? p.hand.filter(isCard).slice(0, HAND_MAX) : [], pulsar:Math.max(0, Math.min(30, int(p.pulsar))), ecl:int(p.ecl), flare:p.flare ? 1 : 0 }; });
   s.own = s.own.map(o => { o = int(o, -1); return (o >= 0 && o < s.players.length) ? o : -1; });
   s.lv = s.lv.map(v => Math.min(3, Math.max(0, int(v))));
@@ -2266,7 +2328,7 @@ function cleanState(d){
   s.fx = (s.fx && typeof s.fx === 'object' && Number.isInteger(s.fx.i) && s.fx.i >= 0 && s.fx.i < N && Number.isInteger(s.fx.k) && s.fx.k >= 0 && s.fx.k < s.players.length)
     ? {n:int(s.fx.n), i:s.fx.i, k:s.fx.k, icon:(LEVEL_ICON.includes(s.fx.icon) || EMO.includes(s.fx.icon) || s.fx.icon === '🚩' || Object.values(HCARDS).some(H => H.i === s.fx.icon)) ? s.fx.icon : '✨', cap:cleanHTML(String(s.fx.cap || '').slice(0, 300), 'msg')} : null;
   s.gid = String(s.gid || '').replace(/[^\w]/g, '').slice(0, 12);
-  ['again','dblFree','bang','cometDone','cometPending','earthPending','quizPending','qPending','parPending','luckPending','missionPending','wormPending'].forEach(k => { s[k] = !!s[k]; });
+  ['again','dblFree','bang','cometDone','cometPending','earthPending','quizPending','qPending','parPending','luckPending','missionPending','wormPending','lapBuild'].forEach(k => { s[k] = !!s[k]; });
   return s;
 }
 
@@ -2351,11 +2413,13 @@ function seats(){
   return Object.keys(room).filter(k => /^p_\w{1,40}$/.test(k) && room[k] && typeof room[k] === 'object').map(k => {
     const v = room[k];
     return {key:k, id:String(v.id || '').slice(0, 40), name:String(v.name || '').slice(0, 6) || '선수',
-      emo:(Number.isInteger(v.emo) && v.emo >= 0 && v.emo < EMO.length) ? v.emo : 0, t:+v.t || 0};
+      emo:(Number.isInteger(v.emo) && v.emo >= 0 && v.emo < EMO.length) ? v.emo : 0, t:+v.t || 0, deco:DECO_OK(v.deco)};
   }).sort((a, b) => a.t - b.t || (a.key < b.key ? -1 : 1)).slice(0, 5);
 }
 function newSeat(n){
   const nm = n ? '' : stored('space-land-myname');
+  /* 내 캐릭터가 있으면 첫 자리는 그 캐릭터로 앉아요 */
+  if(!n && ME) return {id:myId, name:ME.name, emo:ME.emo, deco:ME.deco, t:Date.now()};
   return {id:myId, name:(nm || DEF_NAMES[Math.min(n, 4)]).slice(0, 6), emo:rnd(12), t:Date.now()};
 }
 function addSeat(){
@@ -2428,7 +2492,7 @@ function startOnline(){
   const used = new Set();
   const players = ss.map((x, k) => {
     let e = x.emo; while(used.has(e)) e = (e + 1) % EMO.length; used.add(e);
-    return {name:x.name, emo:EMO[e], color:COLORS[k], money:START_MONEY, pos:0, skip:0, shield:0, out:false, id:x.id};
+    return {name:x.name, emo:EMO[e], color:COLORS[k], money:START_MONEY, pos:0, skip:0, shield:0, out:false, id:x.id, deco:x.deco || ''};
   });
   auth = true; proxyKey = '';
   startGame(null, players, {gid:Math.random().toString(36).slice(2, 10), gen:room.gen || 1, seq:0});
@@ -2443,6 +2507,7 @@ function renderHome(){
   const off = (netReady && !making) ? '' : 'disabled';
   app.innerHTML = `<div class="setup">
     ${heroHTML('각자 폰으로 들어와서 같이 하는 온라인판이에요.')}
+    ${meCard()}
     <div class="card"><h2>📡 각자 폰으로 같이 하기</h2>
       <p class="hint">한 명이 방을 만들고, 나머지는 방 번호를 넣고 들어와요.</p>
       <div class="acts"><button class="btn go" id="mkroom" ${off}>방 만들기</button></div>
@@ -2821,7 +2886,7 @@ app.addEventListener('click', e => { if(dragged){ dragged = false; e.stopPropaga
 
 function tileHTML(i){
   const T = TILES[i], P = tpos(i), o = S.own[i], cp = dpos(S.turn);
-  const pawn = (p,k) => `<span class="pawn${k===S.turn?' me':''}" data-k="${k}" style="--pc:${p.color}"><span class="tok g${stage(p)}${k===S.turn?' me':''}${k===leader?' top':''}">${emoH(p.emo)}${STAGES[stage(p)].b ? `<i class="bd">${STAGES[stage(p)].b}</i>` : ''}</span><i class="body"></i><i class="base"></i></span>`;
+  const pawn = (p,k) => `<span class="pawn${k===S.turn?' me':''}" data-k="${k}" style="--pc:${p.color}"><span class="tok g${stage(p)}${k===S.turn?' me':''}${k===leader?' top':''}">${emoH(p.emo)}${STAGES[stage(p)].b ? `<i class="bd">${STAGES[stage(p)].b}</i>` : ''}${p.deco ? `<i class="dc">${p.deco}</i>` : ''}</span><i class="body"></i><i class="base"></i></span>`;
   let toks = '', mvt = '';
   S.players.forEach((p,k) => { if(p.out || dpos(k)!==i) return; if(mv && mv.k===k && mv.to===i) mvt = pawn(p,k); else toks += pawn(p,k); });
   let face;
@@ -3138,11 +3203,239 @@ function boot(){
   }
   render();
   NET.init().then(ok => {
-    netReady = ok;
+    netReady = ok; if(ok) meSync();
     if(ok && !S && /^\d{4}$/.test(saved)) enterRoom(saved);
     else if(!S && !online && mode==='home') renderHome();
   });
 }
+/* ====================== 나만의 캐릭터 ======================
+   이름 + 비밀 숫자 4자리로 저장해요. 저장소(Firebase)의 heroes/<열쇠>에 두고, 이 기기에도 한 벌 적어 둬요.
+   게임을 끝내면 경험치를 받고, 혼자서는 우주 퀴즈 훈련으로 조금씩 키울 수 있어요. */
+const ME_KEY = 'space-land-hero';
+const ME_DECOS = [[1,''],[2,'🎀'],[3,'⭐'],[4,'🧣'],[5,'🎩'],[6,'🚀'],[7,'🍭'],[8,'👑'],[10,'🌈'],[12,'🔥'],[15,'🐲'],[20,'🌌']];
+const ME_TITLES = [[1,'우주 새싹'],[3,'꼬마 탐험가'],[5,'별 수집가'],[8,'행성 대장'],[12,'은하 영웅'],[16,'우주 전설'],[20,'우주신']];
+const ME_QUIZ_XP = 4, ME_QUIZ_DAILY = 10;
+const DECO_OK = d => ME_DECOS.some(x => x[1] === d) ? d : '';
+const meLv = xp => 1 + Math.floor(Math.sqrt(Math.max(0, xp || 0) / 60));
+const meNeed = lv => 60 * (lv - 1) * (lv - 1);
+const meTitle = lv => ME_TITLES.filter(t => lv >= t[0]).pop()[1];
+let ME = null, meMsg = '', meBusy = false, meQ = null;
+/* 열쇠: 이름과 비밀 숫자를 섞어 만든 32글자. 이름과 숫자를 둘 다 알아야 같은 열쇠가 나와요 (가벼운 잠금이에요) */
+function meId(name, pin){
+  const s = 'space-land:' + name.trim() + ':' + pin; let out = '';
+  for(let seed = 1; seed <= 4; seed++){
+    let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ (seed * 7919);
+    for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    out += (h1 >>> 0).toString(16).padStart(8, '0');
+  }
+  return out;
+}
+function meClean(d, id){
+  if(!d || typeof d !== 'object') return null;
+  const n = v => Math.max(0, Math.trunc(+v) || 0);
+  return {id, name:String(d.name || '').slice(0, 6) || '선수', emo:(Number.isInteger(d.emo) && d.emo >= 0 && d.emo < EMO.length) ? d.emo : 0,
+    xp:Math.min(n(d.xp), 9999999), games:n(d.games), wins:n(d.wins), deco:DECO_OK(d.deco), qd:String(d.qd || '').slice(0, 10), qn:n(d.qn), last:String(d.last || '').slice(0, 60)};
+}
+function meLoadLocal(){ try{ const d = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); ME = (d && /^[0-9a-f]{32}$/.test(d.id)) ? meClean(d, d.id) : null; }catch(e){ ME = null; } }
+function meSaveLocal(){ try{ if(ME) localStorage.setItem(ME_KEY, JSON.stringify(ME)); else localStorage.removeItem(ME_KEY); }catch(e){} }
+const meData = () => ({name:ME.name, emo:ME.emo, xp:ME.xp, games:ME.games, wins:ME.wins, deco:ME.deco, qd:ME.qd, qn:ME.qn, last:ME.last, t:Date.now()});
+/* 저장소에 올리기. 안 되면 이 기기에만 남고, 다음에 다시 올려요 */
+async function mePush(){
+  meSaveLocal();
+  if(!ME || !netReady) return false;
+  try{ await NET.doc('heroes/' + ME.id).create(meData()); if(meMsg){ meMsg = ''; meRefresh(); } return true; }
+  catch(e){ meMsg = '캐릭터를 온라인에 저장하지 못했어요. 이 기기에는 저장했어요.'; return false; }
+}
+/* 켤 때: 온라인에 있는 것과 이 기기 것 중 경험치가 많은 쪽을 써요 */
+async function meSync(){
+  if(!ME || !netReady) return;
+  try{
+    const r = meClean(await NET.doc('heroes/' + ME.id).get(), ME.id);
+    if(r && r.xp > ME.xp){ ME = r; meSaveLocal(); meRefresh(); }
+    else if(!r || r.xp < ME.xp || r.deco !== ME.deco || r.emo !== ME.emo) mePush();
+  }catch(e){}
+}
+const meRefresh = () => { if(!S && !online && mode === 'home') renderHome(); };
+async function meLogin(name, pin, make){
+  name = String(name || '').trim().slice(0, 6);
+  if(!name){ meMsg = '이름을 적어 주세요.'; meRefresh(); return; }
+  if(!/^\d{4}$/.test(pin)){ meMsg = '비밀 숫자는 숫자 4개예요.'; meRefresh(); return; }
+  if(meBusy) return;
+  meBusy = true; meMsg = '';
+  const id = meId(name, pin);
+  try{
+    let r = null, reach = !!netReady;
+    if(reach){ try{ r = meClean(await NET.doc('heroes/' + id).get(), id); }catch(e){ reach = false; } }
+    if(r){ ME = r; meSaveLocal(); }
+    else if(make || !reach){
+      ME = meClean({name, emo:rnd(12), xp:0}, id);
+      meSaveLocal(); if(reach) await mePush();
+      if(!reach) meMsg = '온라인 저장소에 닿지 않아서 이 기기에만 만들었어요.';
+    }else{
+      meBusy = false;
+      openPop(`<h2>🧑‍🚀 새 캐릭터</h2><p><b>${esc(name)}</b> 이름과 이 비밀 숫자로 저장된 캐릭터가 없어요. 새로 만들까요?</p>
+        <p class="hint">전에 만든 캐릭터가 있다면 이름이나 숫자를 잘못 적은 거예요.</p>
+        <div class="acts"><button class="btn" data-me="cancel">다시 적기</button><button class="btn go" data-me="make" data-n="${esc(name)}" data-p="${pin}">새로 만들기</button></div>`, true);
+      return;
+    }
+  }finally{ meBusy = false; }
+  meRefresh();
+}
+function meFace(h, big){
+  const e = EMO[h.emo] || EMO[0];
+  return `<span class="meface${big ? ' big' : ''}">${emoH(e)}${h.deco ? `<i>${h.deco}</i>` : ''}</span>`;
+}
+function meCard(){
+  if(!ME) return `<div class="card mecard"><h2>🧑‍🚀 내 캐릭터</h2>
+      <p class="hint">이름과 비밀 숫자 4자리를 넣으면 내 캐릭터를 불러와요. 없으면 새로 만들어요. 게임을 할수록 자라고, 꾸미기가 열려요.</p>
+      <div class="prow"><input id="mename" maxlength="6" placeholder="이름" aria-label="캐릭터 이름" autocomplete="off"><input id="mepin" inputmode="numeric" maxlength="4" placeholder="숫자 4자리" aria-label="비밀 숫자 4자리" autocomplete="off" style="max-width:7.5em"></div>
+      <div class="acts"><button class="btn go" data-me="login">불러오기 · 만들기</button></div>
+      ${meMsg ? `<p class="hint" style="color:var(--sun)">${esc(meMsg)}</p>` : ''}</div>`;
+  const lv = meLv(ME.xp), a = meNeed(lv), b = meNeed(lv + 1), pct = Math.round((ME.xp - a) / (b - a) * 100);
+  const nextDeco = ME_DECOS.find(d => d[0] > lv);
+  return `<div class="card mecard"><h2>🧑‍🚀 내 캐릭터</h2>
+      <div class="merow">${meFace(ME, true)}
+        <div class="meinfo"><b>${esc(ME.name)}</b><span>레벨 ${lv} · ${meTitle(lv)}</span>
+          <div class="mebar" role="img" aria-label="다음 레벨까지 ${pct}%"><i style="width:${pct}%"></i></div>
+          <small>경험치 ${ME.xp.toLocaleString('ko-KR')} / ${b.toLocaleString('ko-KR')} · ${ME.games}판 · 우승 ${ME.wins}번</small>
+          ${nextDeco ? `<small>레벨 ${nextDeco[0]}에 ${nextDeco[1]} 꾸미기가 열려요</small>` : ''}</div></div>
+      <div class="acts"><button class="btn" data-me="style">🎨 꾸미기</button><button class="btn" data-me="quiz">🧠 퀴즈 훈련</button></div>
+      <div class="acts"><button class="mini" data-me="logout">다른 캐릭터로 바꾸기</button></div>
+      ${meMsg ? `<p class="hint" style="color:var(--sun)">${esc(meMsg)}</p>` : ''}</div>`;
+}
+function meStylePop(){
+  const lv = meLv(ME.xp);
+  openPop(`<h2>🎨 ${esc(ME.name)} 꾸미기</h2><div style="display:flex;justify-content:center">${meFace(ME, true)}</div>
+    <h3>캐릭터</h3><div class="megrid">${EMO.map((e, j) => `<button class="mepick" data-me="emo" data-v="${j}" aria-pressed="${ME.emo === j}">${emoH(e)}</button>`).join('')}</div>
+    <h3>꾸미기</h3><div class="megrid">${ME_DECOS.map(d => `<button class="mepick" data-me="deco" data-v="${d[1]}" aria-pressed="${ME.deco === d[1]}" ${lv >= d[0] ? '' : 'disabled'}>${d[1] || '없음'}${lv >= d[0] ? '' : `<small>Lv${d[0]}</small>`}</button>`).join('')}</div>
+    <div class="acts"><button class="btn go" data-me="cancel">다 했어요</button></div>`, true);
+}
+function meToday(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function meQuizPop(res){
+  if(ME.qd !== meToday()){ ME.qd = meToday(); ME.qn = 0; }
+  const left = Math.max(0, ME_QUIZ_DAILY - ME.qn);
+  if(res){
+    openPop(`<h2>${res.ok ? '⭕ 정답!' : '❌ 아쉬워요'}</h2><p class="disp" style="font-size:18px">${meQ.q}</p><p>${meQ.e}</p>
+      <p><b>${res.xp ? `경험치 +${res.xp}` : (res.ok ? '오늘 받을 수 있는 경험치는 다 받았어요. 연습은 계속할 수 있어요.' : '틀려도 괜찮아요. 다음 문제!')}</b>${res.up ? ` · 🎉 레벨 ${res.up}이(가) 됐어요!` : ''}</p>
+      <div class="acts"><button class="btn" data-me="cancel">그만하기</button><button class="btn go" data-me="quiz">다음 문제</button></div>`, true);
+    return;
+  }
+  meQ = QUIZ[rnd(QUIZ.length)];
+  openPop(`<h2>🧠 우주 퀴즈 훈련</h2><p>맞히면 경험치 +${ME_QUIZ_XP}. 오늘 경험치를 받을 수 있는 문제가 <b>${left}개</b> 남았어요.</p>
+    <p class="disp" style="font-size:21px">${meQ.q}</p>
+    <div class="acts"><button class="btn go" data-me="qa" data-v="1">⭕ 맞아요</button><button class="btn go" data-me="qa" data-v="0">❌ 아니에요</button></div>
+    <div class="acts"><button class="btn" data-me="cancel">그만하기</button></div>`, true);
+}
+function meGain(xp){
+  const before = meLv(ME.xp); ME.xp += xp; const after = meLv(ME.xp);
+  return after > before ? after : 0;
+}
+/* 게임이 끝나면 한 번만 경험치를 받아요: 참가 40 + 등수 보너스 */
+function meAward(){
+  if(!ME || !S || S.phase !== 'end') return;
+  if(!S.gid) S.gid = 'L' + Date.now();
+  const gid = String(S.gid) + ':' + S.players.length + ':' + S.round;
+  if(ME.last === gid) return;
+  const rank = S.players.map((p, k) => ({p, a:p.out ? -1 : asset(k)})).sort((x, y) => y.a - x.a);
+  const pos = rank.findIndex(r => online ? r.p.id === myId : r.p.name === ME.name);
+  if(pos < 0) return;
+  const xp = 40 + [60, 40, 25, 10, 10][pos];
+  ME.last = gid; ME.games++; if(pos === 0) ME.wins++;
+  const up = meGain(xp);
+  mePush();
+  setTimeout(() => { try{ flash(`${EMO[ME.emo]} ${esc(ME.name)}`, `경험치 +${xp}${up ? ` · 레벨 ${up}!` : ''}`, '#ffd04a'); }catch(e){} }, 900);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-me]'); if(!b) return;
+  const a = b.dataset.me;
+  if(a === 'login'){ meLogin(($('#mename') || {}).value, String(($('#mepin') || {}).value || '').trim(), false); return; }
+  if(a === 'make'){ closePop(); meLogin(b.dataset.n, b.dataset.p, true); return; }
+  if(a === 'cancel'){ closePop(); meRefresh(); return; }
+  if(!ME) return;
+  if(a === 'logout'){ ME = null; meMsg = ''; meSaveLocal(); meRefresh(); return; }
+  if(a === 'style'){ meStylePop(); return; }
+  if(a === 'emo'){ const v = +b.dataset.v; if(v >= 0 && v < EMO.length){ ME.emo = v; mePush(); meStylePop(); } return; }
+  if(a === 'deco'){ const d = DECO_OK(b.dataset.v), need = (ME_DECOS.find(x => x[1] === d) || [99])[0]; if(meLv(ME.xp) >= need){ ME.deco = d; mePush(); meStylePop(); } return; }
+  if(a === 'quiz'){ meQuizPop(); return; }
+  if(a === 'qa' && meQ){
+    const ok = (b.dataset.v === '1') === !!meQ.a; let xp = 0, up = 0;
+    if(ME.qd !== meToday()){ ME.qd = meToday(); ME.qn = 0; }
+    if(ok && ME.qn < ME_QUIZ_DAILY){ ME.qn++; xp = ME_QUIZ_XP; up = meGain(xp); mePush(); }
+    meQuizPop({ok, xp, up}); return;
+  }
+});
+meLoadLocal();
+/* 차례가 아닌 기기에서도 게임이 끝난 걸 알아채고 경험치를 받아요 */
+setInterval(() => { try{ meAward(); }catch(e){} }, 2500);
+/* ====================== 자동 진행 (온라인에서만) ======================
+   내 차례인데 5초 동안 아무것도 안 누르면 5초를 세고, 그래도 없으면 자동으로 진행해요.
+   한번 자동이 되면 화면을 누를 때까지 계속 자동으로 해요. 건물은 별을 AUTO_KEEP 넘게 남길 수 있을 때만 지어요.
+   차례인 사람의 기기가 아예 꺼져 있으면, 방장 기기가 20초 뒤에 대신 진행해요. */
+const AUTO_IDLE = 5000, AUTO_COUNT = 5, AUTO_STEP = 1500, AUTO_HOST = 20000;
+let autoOn = false, autoLeft = -1, autoTouch = Date.now(), autoKey = '', autoChange = Date.now();
+['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, e => {
+  if(!e.isTrusted) return;
+  autoTouch = Date.now();
+  if(autoOn || autoLeft >= 0){ autoOn = false; autoLeft = -1; autoPaint(); }
+}, true));
+function autoPaint(){
+  let el = document.getElementById('autobar');
+  const mine = online && S && S.phase === 'play' && canAct();
+  const txt = !mine ? '' : (autoLeft > 0 ? `⏳ ${autoLeft}초 뒤에 자동으로 진행해요 · 화면을 누르면 취소` : (autoOn ? '🤖 자동 진행 중 · 화면을 누르면 멈춰요' : ''));
+  if(!txt){ if(el) el.hidden = true; return; }
+  if(!el){ el = document.createElement('div'); el.id = 'autobar'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  if(el.textContent !== txt) el.textContent = txt;
+  el.hidden = false;
+}
+function autoAct(){
+  const p = cur(), k = S.turn;
+  const click = sel => { const b = document.querySelector(sel); if(b && !b.disabled){ b.click(); return true; } return false; };
+  if(!veil.hidden){
+    /* 창이 떠 있으면: 안 하기·닫기 같은 단추를 먼저, 없으면 맨 끝 단추 */
+    const bs = [...pop.querySelectorAll('button:not([disabled])')];
+    if(!bs.length) return;
+    (bs.find(b => /안 |그만|닫기|확인|넘어|괜찮|좋아|알겠/.test(b.textContent)) || bs[bs.length - 1]).click();
+    return;
+  }
+  if(S.aw === 'roll'){ click('[data-act="roll"]'); return; }
+  if(S.aw === 'up'){ if(p.money - upCost(p.pos) >= AUTO_KEEP) click('[data-act="up"]') || pass(); else click('[data-act="pass"]') || pass(); return; }
+  if(S.aw === 'pickbuild'){
+    const c = TILES.map((_, j) => j).filter(j => canBuild(j, k) && p.money - upCost(j) >= AUTO_KEEP).sort((a, b) => upCost(a) - upCost(b))[0];
+    if(c != null) buildAt(c); else pass();
+    return;
+  }
+  if(S.aw === 'take' || S.aw === 'travel'){ click('[data-act="pass"]') || pass(); return; }
+  if(S.aw === 'next'){ click('[data-act="next"]') || click('.hud-bot .acts .btn.go') || click('.hud-bot .acts .btn:not([disabled])'); return; }
+  click('.hud-bot .acts .btn.go') || click('.hud-bot .acts .btn:not([disabled])');
+}
+setInterval(() => {
+  try{
+    if(!online || !S || S.phase !== 'play'){ autoLeft = -1; autoPaint(); return; }
+    const key = [S.seq, S.aw, turnKey(), veil.hidden ? 0 : 1, busy ? 1 : 0].join(':'), now = Date.now();
+    if(key !== autoKey){ autoKey = key; autoChange = now; }
+    if(canAct()){
+      if(busy || fxBusy || S.aw === 'moving'){ autoChange = now; autoLeft = -1; autoPaint(); return; }
+      const idle = now - Math.max(autoTouch, autoChange);
+      if(autoOn){ if(idle >= AUTO_STEP){ autoChange = now; autoAct(); } }
+      else if(idle < AUTO_IDLE) autoLeft = -1;
+      else{
+        const left = AUTO_COUNT - Math.floor((idle - AUTO_IDLE) / 1000);
+        if(left > 0) autoLeft = left;
+        else { autoOn = true; autoLeft = -1; autoChange = now; autoAct(); }
+      }
+    }else{
+      autoLeft = -1;
+      /* 방장: 차례인 사람 기기가 20초 넘게 조용하면 대신 진행해요 */
+      if(isHost() && now - autoChange > AUTO_HOST){ const b = document.querySelector('[data-act="proxy"]'); if(b){ autoChange = now; autoOn = true; b.click(); } }
+    }
+    autoPaint();
+  }catch(e){}
+}, 500);
+
+/* 판에서 빠진 행성은 가족 명단에서도 빼요 */
+Object.values(GROUPS).forEach(G => { if(Array.isArray(G.m)) G.m = G.m.filter(n => TILES.some(T => T.n === n)); });
+
 boot();
 </script>
 </body>
