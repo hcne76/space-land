@@ -666,6 +666,19 @@ body{background:
 .mecard .prow{display:flex;gap:8px}
 .mecard .prow input{min-width:0;flex:1}
 .app.game .pawn .tok .dc{position:absolute;left:-9px;bottom:-8px;font-size:17px;line-height:1;font-style:normal;z-index:2;filter:drop-shadow(0 1px 0 #0008)}
+
+/* ===== 이동 꼬리 ===== */
+.trail{position:absolute;left:50%;top:50%;z-index:3;font-style:normal;font-size:22px;line-height:1;pointer-events:none;opacity:0;
+  transform:translate(-50%,-50%);animation:trail 1.3s ease-out forwards;filter:drop-shadow(0 1px 0 #0006)}
+.trail.t0{font-size:34px;color:var(--pc,#fff);font-weight:900;animation-duration:.8s}
+.trail.t2,.trail.t3{font-size:24px}
+.trail.t4,.trail.t5{font-size:27px}
+.trail.t6,.trail.t7{font-size:30px;filter:drop-shadow(0 0 6px #fff)}
+@keyframes trail{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  18%{opacity:1;transform:translate(calc(-50% + var(--tx,0px)*.5),calc(-50% + var(--ty,0px)*.5)) scale(1.15) rotate(calc(var(--tr,0deg)*.4))}
+  100%{opacity:0;transform:translate(calc(-50% + var(--tx,0px)),calc(-50% + var(--ty,0px) - 14px)) scale(.5) rotate(var(--tr,0deg))}}
+@media (prefers-reduced-motion:reduce){.trail{display:none}}
+.duel .side .e .ci{width:82%;height:82%;object-fit:contain}
 /* 온라인 대기실 */
 .code{font-family:var(--display);font-size:56px;line-height:1.1;letter-spacing:10px;text-align:center;color:var(--sun);font-variant-numeric:tabular-nums}
 .emo.seat{display:grid;place-items:center}
@@ -1961,8 +1974,12 @@ function takeOver(){
 }
 function duelPop(){
   const d = duel, p = S.players[d.k], q = S.players[d.o], T = TILES[d.i], both = d.b && d.w;
-  const side = (pl, v, f, act, label) => `<div class="side" style="--pc:${pl.color}"><span class="e">${pl.emo}</span><b>${esc(pl.name)}</b><small>${label}</small>
-    ${(v || f) ? miniDie(f || v, !!f) : `<button class="btn go" data-pop="${act}" ${d.busy?'disabled':''}>🎲 굴리기</button>`}</div>`;
+  /* 온라인에서 땅 주인이 다른 기기에 있으면, 굴리기 단추는 그 사람 화면에 떠요. 12초 동안 안 굴리면 대신 굴려 줘요 */
+  const far = online && q.id !== myId && !d.w && !d.fw;
+  clearTimeout(d.autoT);
+  if(far && !d.busy) d.autoT = setTimeout(() => { if(duel === d && !d.w && !d.busy) duelRoll('w'); }, DUEL_WAIT);
+  const side = (pl, v, f, act, label) => `<div class="side" style="--pc:${pl.color}"><span class="e">${emoH(pl.emo)}</span><b>${esc(pl.name)}</b><small>${label}</small>
+    ${(v || f) ? miniDie(f || v, !!f) : ((act === 'duelO' && far) ? `<small>⏳ ${esc(pl.name)} 화면에서<br>굴리는 중…</small>` : `<button class="btn go" data-pop="${act}" ${d.busy?'disabled':''}>🎲 굴리기</button>`)}</div>`;
   let res, btns;
   if(!both){
     res = `<p class="hint">둘 다 주사위를 굴려요. 사려는 사람이 더 높으면 ${won(d.tp)}, 땅 주인이 더 높으면 2배인 ${won(d.tp*2)}에 살 수 있어요.</p>`;
@@ -1981,7 +1998,9 @@ function duelPop(){
   openPop(`<h2>🎲 ${T.n} 주사위 대결</h2>
     <div class="duel">${side(p, d.b, d.fb, 'duelB', '사려는 사람')}<span class="vs">VS</span>${side(q, d.w, d.fw, 'duelO', '땅 주인')}</div>
     ${res}<div class="acts">${btns}</div>`, true);
+  if(S.pop && !S.pop.ann) S.pop.duelO = (far && !d.busy) ? d.o : -1;
 }
+const DUEL_WAIT = 12000;
 async function duelRoll(who){
   const d = duel;
   if(!d || d.busy || d[who]) return;
@@ -1994,6 +2013,7 @@ async function duelRoll(who){
 }
 function duelEnd(mult){
   const d = duel; if(!d) return;
+  clearTimeout(d.autoT);
   duel = null; closePop();
   const p = S.players[d.k], q = S.players[d.o], i = d.i, price = d.tp * mult;
   if(mult && S.own[i]===d.o && p.money >= price){
@@ -2141,6 +2161,7 @@ function showRules(){
     <li>게임을 시작할 때 두 팔 중 하나가 무작위로 축제 구역(🎉)이 돼요. 그 팔의 행성은 통행료가 1.5배예요.</li>
     <li>재산이 늘 때마다 캐릭터가 자라요: ${STAGES.slice(1).map((s, j) => `${s.t} ${s.b} ${won(growAt()[j])}`).join(' → ')}. 기준은 고른 맛(${RATE_NAMES[tasteNo()]})마다 달라요. 재산이 줄면 눈물을 흘리며 다시 작아져요.</li>
     <li>맛: ${RATE_NAMES.map((r, j) => `<b>${r}</b> ${TASTE[j].d.replace(/<\/?b>/g, '')}`).join(' / ')}</li>
+    <li>주사위 대결에서 땅 주인은 자기 화면에 뜨는 단추로 직접 굴려요. 12초 동안 안 굴리면 자동으로 굴러가요.</li>
     <li>(순한 맛에는 없어요) 지구를 ${taste().takeLaps > 9 ? TAKEOVER_LAPS : taste().takeLaps}번 지난 사람은 남의 땅에서 통행료를 낸 뒤 그 땅을 사 올 수 있어요. 땅 주인과 주사위 대결을 해서 이기면 행성 값과 건물 값을 합친 것의 ${TAKEOVER_RATE}배, 지면 그 2배에 살 수 있고, 포기해도 돼요. 우주 왕국은 못 사요.</li>
     <li>${MARKET_EVERY}번째, ${MARKET_EVERY*2}번째처럼 ${MARKET_EVERY}번째 차례마다 우주 뉴스가 나와요. 부동산 폭등(통행료 2배), 피버 타임(3배), 부동산 하락(절반), 행성 세일, 주식 하락, 주식 대박 중 하나예요. 통행료 배수는 월급, 지구 선물, 퀴즈와 미션 상금, 보물행성에도 똑같이 적용돼요.</li>
     <li>보물행성(💎)에서는 주사위 두 개를 굴려요. 합이 ${LUCK_NEED} 이상이거나 더블이면 상금이 2배, 3배, ${LUCK_MAX}배로 오르고, 중간에 멈춰서 받아 갈 수 있어요. 실패하면 기본 ★${LUCK_BASE}만 받아요.</li>
@@ -2321,7 +2342,7 @@ function cleanState(d){
   if(s.combos && typeof s.combos === 'object') for(const g in GROUPS){ const v = s.combos[g]; if(Number.isInteger(v) && v >= 0 && v < s.players.length) cb[g] = v; }
   s.combos = cb;
   if(Array.isArray(s.stg) && s.stg.length === s.players.length) s.stg = s.stg.map(v => Math.min(4, Math.max(0, int(v)))); else delete s.stg;
-  s.pop = (s.pop && typeof s.pop === 'object') ? {n:int(s.pop.n), html:String(s.pop.html || '').slice(0, 20000), ann:s.pop.ann ? 1 : 0} : null;
+  s.pop = (s.pop && typeof s.pop === 'object') ? {n:int(s.pop.n), html:String(s.pop.html || '').slice(0, 20000), ann:s.pop.ann ? 1 : 0, duelO:Number.isInteger(s.pop.duelO) ? s.pop.duelO : -1} : null;
   s.seq = int(s.seq); s.popN = int(s.popN); s.dbl = int(s.dbl); s.gen = int(s.gen, 1);
   s.plus = Math.max(0, Math.min(6, int(s.plus))); s.x2 = !!s.x2; s.rev = !!s.rev;
   s.fxN = int(s.fxN);
@@ -2365,6 +2386,7 @@ function onRoom(d){
   if(!d){ leaveRoom(true); netMsg = '그 방은 이제 없어요.'; renderHome(); return; }
   if(netMsg && !pushing) netMsg = '';
   room = d;
+  duelReq(d.req);
   if(d.phase !== 'play'){
     if(S && S.gen === d.gen) return;   /* 막 시작한 게임이 아직 올라가는 중 */
     if(S){ S = null; auth = false; busy = false; popWait = null; growQ = []; mirror = ''; veil.hidden = true; pop.innerHTML = ''; }
@@ -2403,6 +2425,9 @@ function showMirror(){
   if(auth && !p.ann){ S.pop = null; return; }   /* 내가 이어받았으면 남아 있던 선택 창은 버려요 */
   let html = cleanHTML(p.html, p.ann ? 'ann' : 'act');
   if(p.ann){ if(!/data-pop="/.test(html)) html += okBtn('알겠어요'); }
+  else if(p.duelO >= 0 && S.players[p.duelO] && S.players[p.duelO].id === myId)
+    /* 주사위 대결: 땅 주인이 이 기기에 있으면 여기서 직접 굴려요 */
+    html += `<p class="hint">🛡️ <b>${esc(S.players[p.duelO].name)}</b>, 내 땅을 지킬 주사위를 굴려요!</p><div class="acts"><button class="btn go" data-pop="duelReq">🎲 내 주사위 굴리기</button></div>`;
   else html += `<p class="hint">⏳ ${esc(cur().name)}이(가) 하는 중이에요.</p><div class="acts"><button class="btn" data-pop="close">닫고 판 보기</button></div>`;
   pop.innerHTML = html; veil.hidden = false; veil.dataset.sticky = '1'; mirror = p.ann ? 'ann' : 'act';
 }
@@ -2589,7 +2614,18 @@ function onlineClick(b){
   }
   return false;
 }
+/* 땅 주인 기기 → 차례인 기기: "내 주사위 굴려 줘" */
+let duelReqSeen = 0;
+function duelReq(r){
+  if(!r || typeof r !== 'object' || !auth || !S || typeof duel === 'undefined' || !duel) return;
+  const t = +r.t || 0;
+  if(r.k !== 'duel' || r.gid !== S.gid || t <= duelReqSeen || Math.abs(Date.now() - t) > 300000) return;
+  if(!S.players[duel.o] || S.players[duel.o].id !== String(r.by)) return;
+  duelReqSeen = t;
+  duelRoll('w');
+}
 function onlinePop(b){
+  if(b.dataset.pop === 'duelReq'){ b.disabled = true; b.textContent = '🎲 굴리는 중…'; if(roomRef && S) roomPatch({req:{k:'duel', gid:S.gid, by:myId, t:Date.now()}}); return true; }
   if(b.dataset.spick != null){ if(pickSeat && roomRef) roomPatch({[pickSeat]:{emo:+b.dataset.spick}}); pickSeat = ''; closePop(); return true; }
   if(b.dataset.pop === 'leave'){ closePop(); leaveRoom(); renderHome(); return true; }
   if(b.dataset.pop === 'tolobby'){ closePop(); backToLobby(); return true; }
@@ -2626,6 +2662,23 @@ function findMove(){
   });
 }
 /* 움직이는 동안에는 판을 다시 그리지 않고, 말과 카메라만 옮겨요 (그래야 끊기지 않아요) */
+/* 꼬리: 말이 지나간 칸에 반짝이가 잠깐 남아요. 성장 등급이 오를수록 화려해져요 */
+const TRAILS = [['·', '·'], ['⭐', '✨'], ['🔥', '✨', '🔥'], ['👑', '✨', '💛', '✨'], ['🌈', '💖', '💛', '💚', '💙'], ['🐲', '🔥', '🔥', '✨', '🔥'], ['💫', '❄️', '💎', '✨', '💫', '❄️'], ['🌌', '🌠', '🌈', '✨', '💫', '🌟', '🌠']];
+function trail(tileEl, p){
+  if(!tileEl || !p || calm) return;
+  const st = Math.min(TRAILS.length - 1, stage(p)), set = TRAILS[st];
+  set.forEach((ch, n) => {
+    const i = document.createElement('i');
+    i.className = 'trail t' + st; i.textContent = ch; i.setAttribute('aria-hidden', 'true');
+    i.style.setProperty('--tx', Math.round((Math.random() - .5) * 64) + 'px');
+    i.style.setProperty('--ty', Math.round((Math.random() - .5) * 56) + 'px');
+    i.style.setProperty('--tr', Math.round((Math.random() - .5) * 80) + 'deg');
+    i.style.setProperty('--pc', p.color);
+    i.style.animationDelay = (n * 45) + 'ms';
+    tileEl.appendChild(i);
+    setTimeout(() => i.remove(), 1500 + n * 45);
+  });
+}
 function stepRender(){
   const bd = $('#board');
   if(!bd || calm || !S || S.phase === 'setup'){ render(); return; }
@@ -2638,9 +2691,11 @@ function stepRender(){
     if(!pw){ render(); return; }
     el = document.createElement('span'); el.className = 'toks mv'; el.dataset.pk = mv.k; el.appendChild(pw);
   }
+  const fromTile = el.parentNode && el.parentNode.closest ? el.parentNode.closest('.tile') : null;
   el.classList.remove('go');
   el.style.setProperty('--mx', mv.dx + 'px'); el.style.setProperty('--my', mv.dy + 'px');
   tile.appendChild(el);
+  if(fromTile && fromTile !== tile) trail(fromTile, S.players[mv.k]);
   if(mv.k === S.turn){ const old = bd.querySelector('.tile.here'); if(old) old.classList.remove('here'); tile.classList.add('here'); }
   bd.style.setProperty('--step', stepMs + 'ms');
   el.getBoundingClientRect();
