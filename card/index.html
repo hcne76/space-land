@@ -690,7 +690,7 @@ function drawTicket(){const T=META.tickets,per=Math.max(2,Math.min(6,Math.floor(
     buttons.push({id:'tk'+i,x:bx,y,w:bw,h:56});rr(bx,y,bw,56,12);x.fillStyle=on?'#4a2f6a':'#1c2030';x.fill();x.lineWidth=on?4:2;x.strokeStyle=on?'#c48aff':'#3a3f58';x.stroke();
     x.textAlign='left';x.font='28px system-ui';x.fillStyle='#fff';x.fillText('🎫',bx+12,y+29);x.font='900 17px system-ui';x.fillStyle='#ffd34d';x.fillText(`⚔ 전투력 ${fmtK(+t.cp||0)}`,bx+56,y+19);
     x.font='700 12px system-ui';x.fillStyle='#c9d0e6';x.fillText(`${MAPS[t.m||0].ic} ${+t.th?`위협${t.th} `:''}깬 덱 ${t.d.length}장  ${SK.filter(s=>o[s]).map(s=>SUIT[s].ic+o[s]).join(' ')}`,bx+56,y+40,bw-66);x.textAlign='center'});
-  const yb=y0+per*64;if(pages>1){button('tkL','◀',bx,yb,50,34,'#3a3f58');button('tkR','▶',bx+bw-50,yb,50,34,'#3a3f58');x.fillStyle='#aab4d0';x.font='700 13px system-ui';x.fillText(`${TK.pg+1} / ${pages}`,W/2,yb+17)}
+  const yb=y0+per*64;if(pages>1){button('tkL','◀',bx,yb,120,44,'#3a3f58');button('tkR','▶',bx+bw-120,yb,120,44,'#3a3f58');x.fillStyle='#aab4d0';x.font='700 13px system-ui';x.fillText(`${TK.pg+1} / ${pages}`,W/2,yb+17)}
   if(T.length){const y=H-222,mx=Math.min(PLUSMAX,META.plus);TK.plus=Math.min(TK.plus,mx);x.font='800 16px system-ui';x.fillStyle='#ffd34d';x.fillText(`🎯 목표 ${RAID.tgt+5*TK.plus}`+(TK.plus?` (+${5*TK.plus})`:''),W/2,y+16);
     x.font='600 12px system-ui';x.fillStyle='#aab4d0';x.fillText(META.plus?`목표 +5 아이템 ${META.plus}개 · 한 번에 ${PLUSMAX}개까지`:'목표 +5 아이템은 보물상자에서 나와요',W/2,y+40);
     button('plD','−',W/2-166,y,50,44,TK.plus>0?'#4a5170':'#2a2f45');button('plU','+',W/2+116,y,50,44,TK.plus<mx?'#2f7a4a':'#2a2f45');
@@ -808,12 +808,14 @@ function gridCol(list,top,cols,pref,isSel){const cw=Math.min(62,(W-30)/cols-8),c
   list.forEach((c,i)=>{const px=gx+(i%cols)*(cw+8),py=top+Math.floor(i/cols)*(ch+10);drawCard(mkSp(c),px,py,cw,ch,{});
     if(isSel&&isSel(c)){x.strokeStyle='#fff';x.lineWidth=3;rr(px-4,py-4,cw+8,ch+8,10);x.stroke();x.font='18px system-ui';x.textAlign='center';x.fillText('✅',px+cw-4,py+4)}
     buttons.push({id:pref+c.id,x:px,y:py,w:cw,h:ch})});return ch}
+const colPage=d=>{const n=Math.max(1,Math.ceil(COL.cards.length/(H<700?10:15)));CS.pg=(CS.pg+d+n)%n;SFX.flip()};let swX=0,swY=0;
 function drawCol(){x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd34d';x.font='900 26px system-ui';x.fillText('🎴 카드함',W/2,36);
   const seen=Object.keys(COL.seen).length;x.font='700 14px system-ui';x.fillStyle='#c9d0e6';x.fillText(`🪨 강화석 ${COL.stone} · 💎 빛나는 강화석 ${COL.gstone} · 도감 ${seen}/${SPK.length}`,W/2,64);
-  const list=sortCol(),per=15,pages=Math.max(1,Math.ceil(list.length/per));CS.pg=Math.min(CS.pg,pages-1);
+  const list=sortCol(),rows=H<700?2:3,per=5*rows,pages=Math.max(1,Math.ceil(list.length/per));CS.pg=Math.min(CS.pg,pages-1);
   const ch=gridCol(list.slice(CS.pg*per,CS.pg*per+per),86,5,'cs',c=>c===CS.sel);
-  if(pages>1){button('pgL','◀',10,86+ch*1.5,34,50,'#3a3f58');button('pgR','▶',W-44,86+ch*1.5,34,50,'#3a3f58');x.fillStyle='#7f89a8';x.font='600 12px system-ui';x.fillText(`${CS.pg+1}/${pages}`,W/2,86+3*(ch+10)+6)}
-  const py=86+3*(ch+10)+22;rr(12,py,W-24,H-py-84,14);x.fillStyle='#161927';x.fill();
+  // 쪽 넘기기: 카드와 겹치지 않게 아래 한 줄에 크게 (옆으로 밀어도 넘어감)
+  const ny=86+rows*(ch+10)+8;if(pages>1){button('pgL','◀',12,ny,(W-24)*.36,48,'#3a3f58');button('pgR','▶',W-12-(W-24)*.36,ny,(W-24)*.36,48,'#3a3f58');x.fillStyle='#fff';x.font='800 17px system-ui';x.textAlign='center';x.fillText(`${CS.pg+1} / ${pages}`,W/2,ny+24)}
+  const py=ny+(pages>1?58:12);rr(12,py,W-24,H-py-84,14);x.fillStyle='#161927';x.fill();
   const c=CS.sel;if(!c){x.fillStyle='#7f89a8';x.font='600 14px system-ui';x.fillText('카드를 누르면 강화·합성할 수 있어요',W/2,py+40);x.fillText('같은 카드·같은 등급 2장 → 한 등급 위',W/2,py+66)}
   else{const cw=70,chh=cw*1.37;drawCard(mkSp(c),24,py+14,cw,chh,{});x.textAlign='left';x.fillStyle=gcol(c.g);x.font='900 18px system-ui';x.fillText(`${SPEC[c.sp].ic} ${SPEC[c.sp].n}`,110,py+28);
     x.font='800 13px system-ui';x.fillText(`${GN[c.g]}${c.lv?` +${c.lv}`:''} · 숫자 ${SPEC[c.sp].v}`,110,py+50);x.fillStyle='#fff';x.font='700 14px system-ui';x.fillText(SPEC[c.sp].d(c),110,py+74,W-124);
@@ -955,10 +957,10 @@ function hitBtn(e){const px=e.clientX,py=e.clientY;return buttons.find(b=>px>=b.
 let lpT=null,longP=false;
 const hitCard=e=>{for(let i=cardRects.length-1;i>=0;i--){const r=cardRects[i];if(e.clientX>=r.x&&e.clientX<=r.x+r.w&&e.clientY>=r.y&&e.clientY<=r.y+r.h)return r}return null};
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const r=hitCard(e);INFO=r?{c:r.c,x:r.x,y:r.y,w:r.w,h:r.h}:null}});
-cv.addEventListener('pointerdown',e=>{longP=false;if(e.pointerType!=='mouse'&&INFO){INFO=null;pressed=null;longP=true;return}
+cv.addEventListener('pointerdown',e=>{longP=false;swX=e.clientX;swY=e.clientY;if(e.pointerType!=='mouse'&&INFO){INFO=null;pressed=null;longP=true;return}
   const b=hitBtn(e);pressed=b?b.id:null;const r=hitCard(e);clearTimeout(lpT);
   if(r&&e.pointerType!=='mouse'){if(!b){INFO={c:r.c,x:r.x,y:r.y,w:r.w,h:r.h};longP=true;pressed=null}else lpT=setTimeout(()=>{INFO={c:r.c,x:r.x,y:r.y,w:r.w,h:r.h};longP=true;pressed=null},380)}});
-cv.addEventListener('pointerup',e=>{clearTimeout(lpT);const id=pressed;pressed=null;if(longP||!id)return;if(SYNC){ban('불러오는 중…','','#fff');return}if(e.pointerType==='mouse')INFO=null;
+cv.addEventListener('pointerup',e=>{clearTimeout(lpT);const dx=e.clientX-swX;if(screen==='col'&&e.isTrusted!==false&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.clientY-swY)*1.5){pressed=null;INFO=null;colPage(dx<0?1:-1);return}const id=pressed;pressed=null;if(longP||!id)return;if(SYNC){ban('불러오는 중…','','#fff');return}if(e.pointerType==='mouse')INFO=null;
   if(id==='auto'||id==='autoT'){META.auto=!META.auto;saveMeta();AUTO_T=.8;SFX.flip();ban(META.auto?'🤖 자동 켬':'🤖 자동 끔',META.auto?'카드·보상·스킬을 알아서 골라요':'','#7cff9a');return}
   if(id==='start')weaponPick();
   else if(id==='skill')openSkill(screen==='choice'?'pick':'title');else if(id==='skBack'){screen==='skill'&&(SKV.back==='pick'?weaponPick():SKV.back==='fight'?screen='fight':screen='title')}
@@ -972,7 +974,7 @@ cv.addEventListener('pointerup',e=>{clearTimeout(lpT);const id=pressed;pressed=n
   else if(id==='col'){CS.sel=null;CS.pg=0;screen='col'}else if(id==='colBack')screen='title';
   else if(id.startsWith('cs')){const c=COL.cards.find(c=>c.id===+id.slice(2));CS.sel=CS.sel===c?null:c;CS.msg=''}
   else if(id==='enh')enhance(CS.sel);else if(id==='mrg')colMerge(CS.sel);
-  else if(id==='pgL')CS.pg=Math.max(0,CS.pg-1);else if(id==='pgR')CS.pg++;
+  else if(id==='pgL')colPage(-1);else if(id==='pgR')colPage(1);
   else if(id.startsWith('ld')){const i=+id.slice(2);const k=COL.load.indexOf(i);if(k>=0)COL.load.splice(k,1);else if(COL.load.length<COL.slots)COL.load.push(i);SFX.flip()}
   else if(id==='go'){COL.load=COL.load.filter(i=>COL.cards.some(c=>c.id===i));saveCol();const eq=[];for(const i of COL.load){const c=COL.cards.find(c=>c.id===i);RUN.deck.push(mkSp(c));eq.push(c)}applyStats(eq);goFight()}
   else if(id==='chestNext'){if(CH&&performance.now()-CH.t0>1300){const cb=CH.cb;CH=null;cb()}}
