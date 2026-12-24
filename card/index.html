@@ -194,10 +194,12 @@ function newRun(wid,threat){const w=WEAPONS.find(w=>w.id===wid)||WEAPONS[0];RUN=
 // 바퀴마다 적 체력: 화산은 이미 한 바퀴만큼 세니 하나 뺌
 const LAPQ=100,lapN=()=>Math.max(0,(RUN.tier||0)-(RUN.map||0)),lapMul=()=>Math.pow(LAPQ,lapN());
 // 초원을 다시 돌 때 첫 적은 가볍게 시작해 보스에서 가장 세게
-const lapHp=()=>lapMul()*(RUN.map||!lapN()?1:.4*Math.pow(.15,1-RUN.stage/7));
+const lapHp=()=>lapMul()*(RUN.map||!lapN()?1:.4*Math.pow(.4,1-RUN.stage/7));
 const lapDmg=()=>(RUN.dmg||0)-(RUN.d0||0);
 function newFight(){const e=foe(RUN.stage),th=RUN.raid?1:(1+.15*Math.min(5,RUN.threat||0))*lapHp();
-  F={tgt:e.tgt+(RUN.raid?5*(RUN.raidPlus||0):0),base:e.tgt,e:{n:e.n,trait:e.trait,hp:Math.round(e.hp*th*FHM()),max:Math.round(e.hp*th*FHM()),res:e.res||{},atk:(e.atk||1)*ESC*(1+.1*(RUN.threat||0)),stop:e.stop,col:e.col,boss:e.boss,deck:e.deck},round:0,
+  // 더 돌 때는 덱이 이미 세므로 목표를 24부터 (낮으면 카드를 서너 장밖에 못 씀)
+  const up=RUN.raid||!RUN.tier?0:Math.max(0,24-e.tgt);
+  F={up,tgt:e.tgt+up+(RUN.raid?5*(RUN.raidPlus||0):0),base:e.tgt+up,e:{n:e.n,trait:e.trait,hp:Math.round(e.hp*th*FHM()),max:Math.round(e.hp*th*FHM()),res:e.res||{},atk:(e.atk||1)*ESC*(1+.1*(RUN.threat||0)),stop:e.stop+Math.round(up*.4),col:e.col,boss:e.boss,deck:e.deck},round:0,
      me:null,en:null,pile:[],epile:[],phase:'start',over:null,tok:{me:1,en:1},mv:['d','d'],rewind:0,blkN:0}}
 function side(){return{cards:[],total:0,bust:false}}
 function addCard(s,c){c={...c};if(s===F.me&&c.k==='shield'&&sk('wall',2))c.v++;if(c.k==='luck')c.v=Math.max(0,Math.min(sk('storm',2)?8:5,F.tgt-s.total));
@@ -211,7 +213,7 @@ function addCard(s,c){c={...c};if(s===F.me&&c.k==='shield'&&sk('wall',2))c.v++;i
   return c}
 function startRound(){const e0=foe(RUN.stage);F.round++;if(RUN.raid&&F.round>1)F.e.atk*=1.3;if(sk('forest',2)&&F.round>1)RUN.hp=Math.min(RUN.max,RUN.hp+Math.round(RUN.max*.03));F.chal=0;F.mv=['d','d'];F.echo=F.echoNext||0;F.echoNext=0;F.me=side();F.en=side();F.pile=shuffle(RUN.deck);F.epile=shuffle(F.e.deck);F.swallow=null;
   if(F.e.boss&&F.pile.length>4){const i=Math.floor(rnd()*F.pile.length);F.swallow=F.pile.splice(i,1)[0]}
-  const mr=!RUN.raid&&MAP().shift;if(mr&&F.round>1){let t;do t=F.base+Math.floor(rnd()*(2*mr+1))-mr;while(t===F.tgt);F.tgt=t;F.e.stop=t-(F.base-e0.stop)}
+  const mr=!RUN.raid&&MAP().shift;if(mr&&F.round>1){let t;do t=F.base+Math.floor(rnd()*(2*mr+1))-mr;while(t===F.tgt);F.tgt=t;F.e.stop=t-(F.base-e0.stop-Math.round(F.up*.4))}
   while(F.en.total<F.e.stop&&F.epile.length)addCard(F.en,F.epile.pop());
   F.phase='player'}
 function draw(){if(F.phase!=='player')return null;if(!F.pile.length){stand();return null}const c=addCard(F.me,F.pile.pop());if(sk('storm',3)&&c.s==='storm'&&!c.burned&&!F.me.bust){const z=Math.round(cardPow(c,1)*.5);if(z){c.zap=Math.min(z,F.e.hp-1);F.e.hp-=c.zap;if(RUN.raid)RUN.raidDmg=(RUN.raidDmg||0)+c.zap;else RUN.dmg=(RUN.dmg||0)+c.zap}}if(F.me.bust||F.me.total===F.tgt)F.phase='resolve';return c}
