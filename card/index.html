@@ -215,6 +215,12 @@ function startRound(){const e0=foe(RUN.stage);F.round++;if(RUN.raid&&F.round>1)F
   while(F.en.total<F.e.stop&&F.epile.length)addCard(F.en,F.epile.pop());
   F.phase='player'}
 function draw(){if(F.phase!=='player')return null;if(!F.pile.length){stand();return null}const c=addCard(F.me,F.pile.pop());if(sk('storm',3)&&c.s==='storm'&&!c.burned&&!F.me.bust){const z=Math.round(cardPow(c,1)*.5);if(z){c.zap=Math.min(z,F.e.hp-1);F.e.hp-=c.zap;if(RUN.raid)RUN.raidDmg=(RUN.raidDmg||0)+c.zap;else RUN.dmg=(RUN.dmg||0)+c.zap}}if(F.me.bust||F.me.total===F.tgt)F.phase='resolve';return c}
+// 다음 한 장의 확률: 덱에 남은 카드를 하나씩 뽑아 본 것과 같음 (안전핀·운명·조커·방패 스킬 반영)
+function odds(){const p=F.pile;if(!p.length)return null;const t=F.me.total,T=F.tgt,peek=sk('storm',0)&&t>=T-5,pool=peek?[p[p.length-1]]:p;
+  const pin=F.me.cards.some(c=>c.k==='sp'&&c.sp==='pin'&&(c.used||0)<ST(c));let ok=0,hit=0;
+  for(const c of pool){const v=c.k==='luck'?Math.max(0,Math.min(sk('storm',2)?8:5,T-t)):c.k==='sp'&&c.sp==='joker'?Math.max(1,Math.min(11,T-t)):c.v+(c.k==='shield'&&sk('wall',2)?1:0);
+    if(t+v<=T||pin)ok++;if(t+v===T)hit++}
+  const pct=k=>k===0?0:k===pool.length?100:Math.max(1,Math.min(99,Math.round(100*k/pool.length)));return{ok:pct(ok),hit:pct(hit)}}
 function stand(){if(F.phase==='player')F.phase='resolve'}
 // 받아치기: 싸움마다 한 번, 멈춤 대신. 이 판은 합이 낮은 쪽이 이김
 function canParry(){return false&&F.phase==='player'&&F.tok.me&&F.me.cards.length>0&&!F.me.bust}
@@ -576,7 +582,10 @@ function drawFight(dt){const l=L();const meV=slamPre()&&F.me.cards.length?{cards
   // 버튼
   const bw=Math.min(170,W*.42),bh=62;
   if(F.phase==='player'){
-    button('draw','한 장 더',W/2-bw-8,l.btnY,bw,bh,hot?'#ff6a3d':'#3f6ad8');button('stand','멈춤',W/2+8,l.btnY,bw,bh,'#4a5170');
+    {const o=F.phase==='player'&&!slamPre()?odds():null,bx=W/2-bw-8;button('draw',o?'':'한 장 더',bx,l.btnY,bw,bh,hot?'#ff6a3d':'#3f6ad8');
+      if(o){const cy=l.btnY+(pressed==='draw'?2:0),cx=bx+bw/2;x.fillStyle='#fff';x.font='900 22px system-ui';x.fillText('한 장 더',cx,cy+20);
+        const a=`성공 ${o.ok}%`,b=o.hit?`딱 ${o.hit}%`:'';x.font='900 15px system-ui';const wa=x.measureText(a).width,wb=b?x.measureText(b).width+8:0,x0=cx-(wa+wb)/2;rr(x0-8,cy+34,wa+wb+16,22,11);x.fillStyle='#0a0b12cc';x.fill();
+        x.textAlign='left';x.fillStyle=o.ok>=70?'#7cff9a':o.ok>=40?'#ffd34d':'#ff8a8a';x.fillText(a,x0,cy+46);if(b){x.fillStyle='#ffd34d';x.fillText(b,x0+wa+8,cy+46)}x.textAlign='center'}}button('stand','멈춤',W/2+8,l.btnY,bw,bh,'#4a5170');
     // 옆 칸: 받아치기 (12-20 도전은 뺌) (뽑기·멈춤과 떨어진 왼쪽)
     const sw=SIDE(l);if(canParry())button('parry','🛡 받아치기',sw.x,sw.y,sw.w,sw.h,'#2f8f8a')}
   if(false&&screen==='fight'){const sw=SIDE(l);x.textAlign='center';x.textBaseline='middle';x.font='700 11px system-ui';x.fillStyle=F.tok.me?'#8fe0d8':'#5a6080';
@@ -871,7 +880,7 @@ function drawSkill(){const p=SKV.p,o=skInRun()?(p===RUN.path?RUN.sk:[]):META.sk[
   else{x.fillStyle='#7f89a8';x.font='600 13px system-ui';x.fillText('칸을 누르면 설명이 나와요',W/2,py+10)}
   button('skBack','◀ 돌아가기',W/2-90,H-70,180,54,'#3a3f58')}
 function drawHelp(){x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd34d';x.font='900 28px system-ui';x.fillText('❓ 규칙',W/2,50);
-  const lines=['카드를 뽑아 합을 목표 숫자에 가깝게. 넘으면 폭주!','데미지 = 카드 힘 × 배수가 곱으로 쌓여요','같은 문양 2장 ×2 · 3장 ×4 · 4장 ×8','목표 딱 ×2 · 높은 합 ×1.5','내 계열 문양 ×2 · 반대 문양 ×0.3','이기면 보상 2번: 얻기·✂️빼기·강화·합성','적마다 문양 저항·약점이 있어요 (적 옆 숫자)','🛡 막기 %: 그만큼의 확률로 적 공격을 통째로 막아요','맵을 깨면 보물상자와 🎫 레이드 티켓! 더 가다 지면 티켓이 없어져요','🎫 티켓의 덱으로 레이드 도전, 또는 위협을 올려 덱 더 키우기!'];
+  const lines=['카드를 뽑아 합을 목표 숫자에 가깝게. 넘으면 폭주!','데미지 = 카드 힘 × 배수가 곱으로 쌓여요','같은 문양 2장 ×2 · 3장 ×4 · 4장 ×8','목표 딱 ×2 · 높은 합 ×1.5 · 성공 %는 남은 덱에서 안 터질 확률','내 계열 문양 ×2 · 반대 문양 ×0.3','이기면 보상 2번: 얻기·✂️빼기·강화·합성','적마다 문양 저항·약점이 있어요 (적 옆 숫자)','🛡 막기 %: 그만큼의 확률로 적 공격을 통째로 막아요','맵을 깨면 보물상자와 🎫 레이드 티켓! 더 가다 지면 티켓이 없어져요','🎫 티켓의 덱으로 레이드 도전, 또는 위협을 올려 덱 더 키우기!'];
   x.fillStyle='#c9d0e6';x.font='600 15px system-ui';lines.forEach((l,i)=>wrap(l,W/2,100+i*Math.min(44,(H-200)/lines.length),W-30));button('helpBack','◀ 돌아가기',W/2-90,H-80,180,56,'#3a3f58')}
 let CH=null;
 function openChest(d,cb){CH={d,cb,t0:performance.now(),fx:0};banner=null;screen='chest'}
