@@ -317,7 +317,7 @@ function offer(n){const out=[];const p=shuffle(POOL);for(const c of p){if(out.le
 // ===== 👍 추천: 6 이상만 버리기 (같은 숫자면 ×0.3 먼저) → 합성·강화 → 좋은 카드 얻기. 5 이하는 절대 안 버림 =====
 const REC_HI=6; // 이 숫자부터 "큰 숫자"
 const keepCard=c=>c.k==='sp'||c.k==='luck'||c.lv>0||c.s===RUN.path; // 특수·운명·키운 카드·내 계열은 안 버림
-function recDel(n){const cand=RUN.deck.filter(c=>!keepCard(c)),bad=c=>pathF(c)<1?1:0;
+function recDel(n){const cand=RUN.deck.filter(c=>!keepCard(c)),bad=c=>ATKK.includes(c.k)&&pathF(c)<1?1:0; // 방패·회복은 ×0.3을 안 받음
   return cand.filter(c=>c.v>=REC_HI).sort((a,b)=>b.v-a.v||bad(b)-bad(a)).slice(0,Math.max(0,Math.min(n,RUN.deck.length-MIN_DECK)))}
 const bestPow=cs=>cs.filter(c=>pathF(c)>=1).sort((a,b)=>cardPow(b,1)-cardPow(a,1))[0]||null;
 const recUp=list=>bestPow(list);
