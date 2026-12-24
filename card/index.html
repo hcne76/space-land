@@ -613,7 +613,7 @@ function drawHeroes(){x.textAlign='center';x.textBaseline='middle';x.font=`900 $
   button('hrBack','◀ 돌아가기',W/2-90,H-70,180,50,'#4a5170')}
 
 function heroPic(s,gold){if(HERO==='knight'||HERO==='girl'){const n=s&&!s.bust?s.cards.length:0,i=gold?4:Math.min(3,n);return[pic(HERO+i,ART[HERO][i][0],HVB,1.3),i?pic(HERO+'w'+i,ART[HERO][i][1],HVB,1.3):null,i]}
-  if(HERO==='bag'){const t=s?s.total:0,i=t>=F.tgt-6?2:t>=F.tgt/2?1:0;return[pic('b'+i,ART.bag[i],HVB,1.3),null,i]}return[pic('h'+HERO,ART[HERO],HVB,1.3),null,0]}
+  if(HERO==='bag'){const t=s?s.total:0,i=!s||!F?0:t>=F.tgt-6?2:t>=F.tgt/2?1:0;return[pic('b'+i,ART.bag[i],HVB,1.3),null,i]}return[pic('h'+HERO,ART[HERO],HVB,1.3),null,0]}
 [0,1,2,3].forEach(i=>{pic('k'+i,ART.knight[i][0],HVB,1.3);if(i)pic('w'+i,ART.knight[i][1],HVB,1.3)});
 const FRM=[0,['#d9985c','#8e5528'],['#8f99b0','#5c6580'],['#e3ebf7','#93a5c4'],['#ffd23f','#d98c10'],['#ff7a3d','#c22b2b'],['url(#r)','']];
 const starP=(cx,cy,r)=>{let d='';for(let i=0;i<10;i++){const a=i*Math.PI/5,q=i%2?r*.48:r;d+=(i?'L':'M')+(cx+Math.sin(a)*q).toFixed(1)+' '+(cy-Math.cos(a)*q).toFixed(1)}return`<path d="${d}Z" fill="#ffd23f" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`};
