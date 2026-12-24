@@ -142,7 +142,7 @@ let SKL={fire:[],wall:[],forest:[],storm:[]}; // 연 칸 (화면 쪽에서 저�
 const sk=(p,i)=>!!(RUN&&RUN.path===p&&RUN.sk&&RUN.sk[i]);
 const sufMul=(k,n)=>k==='fire'&&n===2&&sk('fire',1)?3:k==='fire'&&n>=5&&sk('fire',6)?50:suitMul(n);
 const tgtMul=()=>sk('storm',6)?10:sk('fire',3)?4:sk('forest',2)?1.5:2;
-const pathF=c=>!RUN||!RUN.path?1:(c.s===RUN.path||sk('fire',7))?2:c.s===OPP[RUN.path]?.3:1;
+const pathF=c=>!RUN||!RUN.path||c.pal?1:(c.s===RUN.path||sk('fire',7))?2:c.s===OPP[RUN.path]?.3:1;
 // 11판: 연 칸 수(시너지), 불의 화신, 적 저항, 막기 %
 const nSk=p=>RUN&&RUN.path===p&&RUN.sk?RUN.sk.filter(Boolean).length:0;
 const sOf=c=>sk('fire',7)?'fire':c.s;
@@ -516,6 +516,7 @@ function drawCard(c,px,py,w,h,opt={}){if(!(opt.flip!=null&&opt.flip<.5)&&!opt.no
     if(!sp&&t>=6){const T=performance.now()/1000,sx=((T*.9)%1.6-.3)*w;x.save();rr(-w/2+2,-h/2+2,w-4,h-4,8);x.clip();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.moveTo(-w/2+sx,-h/2);x.lineTo(-w/2+sx+w*.18,-h/2);x.lineTo(-w/2+sx-w*.12,h/2);x.lineTo(-w/2+sx-w*.3,h/2);x.fill();x.restore();x.font=`900 ${Math.max(9,h*.1)}px Jua,system-ui`;ot(c.lv>5?`초월+${c.lv-5}`:'초월',0,h*.205,TIERC(6),3)}
     const bk=c.k==='shield'&&c.lv>0;if(bk||c.p>0&&ATKK.includes(c.k)){const pt=fmtK(bk?blkOf(c):c.p),fs=h*(pt.length>4?.1:.12);x.font=`900 ${fs}px Jua,system-ui`;const pw=Math.min(w*.72,x.measureText(pt).width+h*.07),ph=h*.16;rr(w/2-pw+w*.03,-h/2-h*.02,pw,ph,ph*.4);x.fillStyle=bk?'#9fd4ff':'#ffd23f';x.fill();x.lineWidth=Math.max(2,h*.018);x.strokeStyle=INK;x.stroke();x.fillStyle=INK;x.fillText(pt,w/2-pw/2+w*.03,-h/2-h*.02+ph*.54,pw-4)}
     if(c.s&&SUIT[c.s]&&c.k!=='luck'){const si=pic('s'+c.s,ART.suit[c.s],[-22,-22,44,44],2),r2=Math.max(11,h*.115);if(si)x.drawImage(si,-r2,h/2-r2-h*.02,r2*2,r2*2)}}
+  if(!back&&RUN&&RUN.raid&&c.mine&&w>34){const t=c.pal||'내 카드',fs=Math.max(10,h*.12);x.font=`800 ${fs}px Jua,system-ui`;x.textAlign='center';x.textBaseline='middle';const tw=Math.min(w,x.measureText(t).width+10),ty=h*.16;rr(-tw/2,ty-fs*.65,tw,fs*1.3,fs*.5);x.fillStyle=c.pal?'#5dff9a':'#ffd34d';x.fill();x.lineWidth=2;x.strokeStyle=INK;x.stroke();x.fillStyle=INK;x.fillText(t,0,ty+1,tw-6)}
   if(opt.glow){x.strokeStyle=opt.glow;x.lineWidth=4;rr(-w/2,-h/2,w,h,8);x.stroke()}
   if(!back&&RUN&&RUN.path&&screen!=='title'&&screen!=='adeck'&&ATKK.includes(c.k)&&c.p>0){const f=pathF(c);if(f<1){rr(-w/2,-h/2,w,h,8);x.fillStyle='rgba(29,20,51,.5)';x.fill()}if(f!==1){x.font=`900 ${Math.max(10,w*.2)}px Jua,system-ui`;x.textAlign='left';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=4;x.strokeStyle=INK;const t=f<1?'×0.3':'×2';x.strokeText(t,-w/2+4,h/2-w*.16);x.fillStyle=f<1?'#ff7a7a':'#7cff9a';x.fillText(t,-w/2+4,h/2-w*.16)}}
   x.restore()}
@@ -870,7 +871,7 @@ function step(e){const l=L(),mine=e.mine,tx=W/2,ty=mine?l.enY:l.meY;
       if(big)SFX.jack();particles(tx,ty,K[e.k]?K[e.k].c:'#fff',mine?40+Math.min(80,Math.log10(Math.max(1,e.dmg))*15):18,mine?1.4:1);
       floatText(tx+(Math.random()-.5)*40,ty-30,e.dmg?`-${fmtK(e.dmg)}`:'막음!',e.dmg?(mine?'#ffd34d':'#ff6a6a'):'#c9d3e6',Math.min(64,40+Math.log10(Math.max(1,e.dmg))*4));if(!mine&&e.dmg){shake=Math.min(24,6+Math.log10(e.dmg)*3);flash={c:'#ff3030',l:.35,m:.35}}
       if(!mine)heroHurt(!e.dmg,Math.max(0,...F.me.cards.filter(c=>c.k==='shield').map(c=>TT[tierOf(c)])));if(e.blocked){SFX.block();floatText(tx,ty+40,`🛡️${fmtK(e.blocked)} 막음`,'#c9d3e6',20)}if(RUN.reviveFx){const rt=RUN.reviveFx===2;RUN.reviveFx=0;SFX.jack();flash={c:'#ffd34d',l:.7,m:.7};ban(rt?'🪵 버팀목!':'🌿 영원!','다시 일어났어요','#ffd34d');particles(W/2,L().meY,'#ffd34d',90,1.4)}if(mine&&!(queue[0]&&queue[0].t==='base'&&queue[0].mine))after(.16,goHome);if(r)end(r)},(mine?340:320)/SPD)}
-  else if(e.t==='ally'){const a=raidBar(RUN.raidDmg||0);RUN.pal.hitT=performance.now();setTimeout(()=>{apply(e);raidKeys();const b=raidBar(RUN.raidDmg||0);SFX.hit(false);shake=12;hurt.en=.3;particles(W/2,l.enY,'#5dff9a',50,1.2);floatText(W/2+50,l.enY+10,`👫 -${fmtK(e.dmg)}`,'#5dff9a',34);if(b.k>a.k){SFX.jack();flash={c:a.col,l:.4,m:.4};ban(`${b.k-1}단계 격파!`,`${RUN.pal.nick}와 함께!`,'#5dff9a')}},180)}
+  else if(e.t==='ally'){const a=raidBar(RUN.raidDmg||0);RUN.pal.hitT=performance.now();F.cs=null;setTimeout(()=>{apply(e);raidKeys();const b=raidBar(RUN.raidDmg||0);SFX.hit(false);shake=12;hurt.en=.3;particles(W/2,l.enY,'#5dff9a',50,1.2);floatText(W/2+50,l.enY+10,`👫 -${fmtK(e.dmg)}`,'#5dff9a',34);if(b.k>a.k){SFX.jack();flash={c:a.col,l:.4,m:.4};ban(`${b.k-1}단계 격파!`,`${RUN.pal.nick}와 함께!`,'#5dff9a')}},400)}
   else if(e.t==='parry'){if(e.both){ban('둘 다 받아치기','보통 판정','#c9d3e6')}else if(!e.mine){SFX.block();shake=8;flash={c:'#ff6a6a',l:.3,m:.3};ban('적 🛡 받아치기!','이번 판은 낮은 합이 이겨요','#ff9a8a')}else{flash={c:'#8fe0d8',l:.3,m:.3}}}
   else if(e.t==='counter'){if(e.n){SFX.jack();flash={c:'#8fd0ff',l:.4,m:.4};shake=10;ban('🔄 반격!',`같은 종류 ${e.n}장: 적 공격을 지우고 되돌려요`,'#8fd0ff')}else ban('🔄 반격 실패','같은 종류가 없어요','#7f89a8')}
   else if(e.t==='block'){const t=Math.max(0,...F.me.cards.filter(c=>c.k==='shield').map(c=>TT[tierOf(c)])),g=GEO(l);F.me.cards.forEach(c=>{if(c.k==='shield')c.atT=performance.now()});fxBubble(W/2,g.hcy,60*g.u,t>2?'#ffe45a':'#7fd0ff',.45,t);for(let i=0;i<t;i++)after(i*.07,()=>fxRing(W/2,g.hcy,60+i*18,'#bff0ff',5));floatText(W/2,l.meY-60,`🛡️ 막기 ${fmtK(e.v)}`,'#c9d3e6',22);SFX.block()}
@@ -917,12 +918,13 @@ function drawADeck(){const t=AL.t,mine=AL.back==='album',cards=t.d.map(unpackCar
 // 덱 화면을 그림으로 만들어 보내기 (안 되는 곳에서는 화면 찍기를 안내)
 function shareDeck(){SHOT=true;render(0);SHOT=false;const no=()=>ban('화면 찍기!','휴대폰 화면을 찍어 보내 주세요','#8fd0ff');
   try{cv.toBlob(b=>{if(!b)return no();const f=new File([b],'deck.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'딱 한 장 더!'}).catch(e=>{if(!e||e.name!=='AbortError')no()});else no()},'image/png')}catch(e){no()}}
-const deckStr=()=>{const t=showDeck(META.album);return t?JSON.stringify({m:t.m,w:t.w,cp:t.cp,mx:t.mx,th:t.th||0,rd:t.rd||0,d:t.d}):''};
+// 대표 덱과 함께, 고른 공격 카드(a)도 올려서 친구가 데려갈 수 있게
+const deckStr=()=>{const t=showDeck(META.album),k=keepSel()||META.keep[0];return t?JSON.stringify({...(k?{a:k.c}:{}),m:t.m,w:t.w,cp:t.cp,mx:t.mx,th:t.th||0,rd:t.rd||0,d:t.d}):''};
 const rowDeck=r=>{if(typeof r.deck!=='string'||r.deck.length>8000)return null;try{const t=JSON.parse(r.deck);return okTicket(t)&&t.d.every(Array.isArray)?t:null}catch(e){return null}};
 async function pushDeck(){try{if(FB)await saveScoreFb(0,{});else await saveScore(0,true);RK.ok=0}catch(e){}}
 function openTicket(){TK={sel:0,pg:0,plus:0};screen='ticket'}
 function startRaid(i,plus){const t=META.tickets[i];if(!t)return;plus=Math.max(0,Math.min(PLUSMAX,META.plus,plus));META.tickets.splice(i,1);META.plus-=plus;saveMeta();
-  RUN=unpackTicket(t);RUN.raidPlus=plus;const kc=keepSel();if(kc)RUN.deck.push({...unpackCard(kc.c),mine:1});const kd=keepSel(1);if(kd){const c={...unpackCard(kd.c),mine:1};if(GUARD.includes(c.k))c.s=RUN.path;RUN.deck.push(c)}if(PAL)RUN.pal={nick:PAL.nick,w:PAL.t.w,cp:+PAL.t.cp||0,my:power()};goFight();ban('🐉 레이드!',`목표 ${F.tgt} · ${RAIDR}라운드 안에 몇 단계까지?`,'#c48aff')}
+  RUN=unpackTicket(t);RUN.raidPlus=plus;const kc=keepSel();if(kc)RUN.deck.push({...unpackCard(kc.c),mine:1});const kd=keepSel(1);if(kd){const c={...unpackCard(kd.c),mine:1};if(GUARD.includes(c.k))c.s=RUN.path;RUN.deck.push(c)}if(PAL)RUN.pal={nick:PAL.nick,w:PAL.t.w,cp:+PAL.t.cp||0,my:power()};if(PAL){const c=palCard(PAL.t);if(c){RUN.pal.c={...c,pal:PAL.nick};RUN.deck.push({...c,mine:1,pal:PAL.nick})}}pushDeck();goFight();ban('🐉 레이드!',`목표 ${F.tgt} · ${RAIDR}라운드 안에 몇 단계까지?`,'#c48aff')}
 const keepSel=d=>d?META.keepD.find(k=>k.id===META.kselD)||null:META.keep.find(k=>k.id===META.ksel)||null;
 // 카드를 그릴 때만 티켓의 계열을 빌려 ×2·×0.3 표시가 맞게 나오게
 function withPath(t,f){const R0=RUN;RUN=t?{path:t.w,sk:(t.sk||[]).map(Boolean),deck:[]}:null;try{f()}finally{RUN=R0}}
@@ -937,19 +939,23 @@ function drawKeepPick(){const cs=kpCards(),q=KP.sel>=0&&canDef(cs[KP.sel])?1:0,o
   if(KP.sel>=0)button('kpGo','⭐ 이 카드 보관',W/2-130,H-136,260,54,'#a87a10');
   button('kpBack','◀ 돌아가기',W/2-90,H-70,180,50,'#4a5170')}
 let PAL=null,PP=0;
+// 친구가 고른 공격 카드. 아직 안 고른 친구는 대표 덱에서 가장 센 공격 카드
+function palCard(t){const a=unpackCard(t.a),c=canKeep(a)?a:t.d.map(unpackCard).filter(canKeep).sort((p,q)=>q.p-p.p)[0];return c||null}
 const palRows=()=>(RK.rows||[]).filter(r=>!(r.id===RK.me&&r.nick===NICK)).map(r=>({id:r.id,nick:String(r.nick||'').slice(0,10),t:rowDeck(r)})).filter(r=>r.t&&r.nick).sort((a,b)=>b.t.cp-a.t.cp);
 const samePal=(a,b)=>!!a&&!!b&&a.id===b.id&&a.nick===b.nick;
 function openPal(){PP=0;SFX.flip();screen='pal';if(!RK.loading)loadRanks()}
 const palPer=()=>Math.max(3,Math.floor((H-250)/64));
 function drawPal(){const A=palRows(),per=palPer(),pages=Math.max(1,Math.ceil(A.length/per)),bw=Math.min(360,W-24),bx=W/2-bw/2;PP=Math.min(PP,pages-1);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd34d';x.font='900 26px Jua,system-ui';x.fillText('👫 친구와 함께',W/2,40);
-  x.fillStyle='#c9d0e6';x.font='700 14px Jua,system-ui';x.fillText(A.length?'친구의 대표 덱이 옆에서 같이 때려요':RK.loading?'불러오는 중…':'아직 덱을 올린 친구가 없어요',W/2,72,W-20);
+  x.fillStyle='#c9d0e6';x.font='700 14px Jua,system-ui';x.fillText(A.length?'친구가 고른 카드를 데려가요':RK.loading?'불러오는 중…':'아직 덱을 올린 친구가 없어요',W/2,72,W-20);
   A.slice(PP*per,PP*per+per).forEach((r,k)=>{const y=94+k*64,on=samePal(r,PAL);buttons.push({id:'pal'+(PP*per+k),x:bx,y,w:bw,h:56});rr(bx,y,bw,56,12);x.fillStyle=on?'#1f4a35':'#1c2030';x.fill();x.lineWidth=on?4:2;x.strokeStyle=on?'#5dff9a':'#3a3f58';x.stroke();
-    x.textAlign='left';x.font='26px Jua,system-ui';x.fillStyle='#fff';x.fillText(on?'✅':WIC[r.t.w]||'🃏',bx+12,y+29);x.font='900 17px Jua,system-ui';x.fillText(r.nick,bx+54,y+19);x.font='700 13px Jua,system-ui';x.fillStyle='#ffd34d';x.fillText(`⚔ 전투력 ${fmtK(+r.t.cp||0)}`,bx+54,y+40);x.textAlign='center'});
+    x.textAlign='left';x.font='26px Jua,system-ui';x.fillStyle='#fff';x.fillText(on?'✅':WIC[r.t.w]||'🃏',bx+12,y+29);x.font='900 17px Jua,system-ui';x.fillText(r.nick,bx+54,y+19);{const c=palCard(r.t);if(c)withPath(null,()=>drawCard(c,bx+bw-46,y+4,35,48,{noinfo:1}))}x.textAlign='left';x.textBaseline='middle';x.fillStyle='#fff';x.font='700 13px Jua,system-ui';x.fillStyle='#ffd34d';x.fillText(`⚔ 전투력 ${fmtK(+r.t.cp||0)}`,bx+54,y+40);x.textAlign='center'});
   if(pages>1){const yb=94+per*64;button('palL','◀',bx,yb,120,44,'#3a3f58');button('palR','▶',bx+bw-120,yb,120,44,'#3a3f58');x.fillStyle='#fff';x.font='800 15px Jua,system-ui';x.fillText(`${PP+1} / ${pages}`,W/2,yb+22)}
   button('palBack',PAL?'✅ 같이 가기':'◀ 돌아가기',W/2-90,H-70,180,50,PAL?'#8a3cff':'#4a5170')}
 function drawPalFight(l){if(!RUN.raid||!RUN.pal)return;const mR=Math.min(42,W*.1,H*.055)+10,j=Math.max(0,1-(performance.now()-(RUN.pal.hitT||-1e9))/350),r=17,px=W/2+mR+26,py=l.meY+12-Math.sin(j*Math.PI)*34;
   {const im=pic('hcat',ART.cat,HVB,1.3),k=.24;if(im)x.drawImage(im,px-190*k,py+r+4-278*k,380*k,290*k)}
-  x.textAlign='center';x.textBaseline='middle';x.font='15px Jua,system-ui';x.fillStyle='#fff';x.fillText(WIC[RUN.pal.w]||'',px,py-r-26);x.font='800 11px Jua,system-ui';x.fillText(RUN.pal.nick,px,l.meY+12+r+10,54)}
+  x.textAlign='center';x.textBaseline='middle';x.font='15px Jua,system-ui';x.fillStyle='#fff';if(!RUN.pal.c)x.fillText(WIC[RUN.pal.w]||'',px,py-r-26);x.font='800 11px Jua,system-ui';x.fillText(RUN.pal.nick,px,l.meY+12+r+10,54);
+  // 친구 손의 카드: 때릴 때 적에게 날아감
+  if(RUN.pal.c){const q=Math.min(1,(performance.now()-(RUN.pal.hitT||-1e9))/420),cw=26,ch=36,fly=q<1,hx=px,hy=py-r-20,k=fly?1+q*1.1:1;drawCard(RUN.pal.c,(fly?hx+(W/2-hx)*q:hx)-cw/2,(fly?hy+(l.enY-hy)*q*q:hy)-ch/2,cw,ch,{noinfo:1,sc:k,rot:fly?q*9:0})}}
 function openKeep(back,d){KP={t:null,back,sel:-1,del:0,d:d?1:0};SFX.flip();screen='keep'}
 function drawKeep(){const raid=KP.back==='ticket',t=raid?META.tickets[TK.sel]:null,D=KP.d,A=D?META.keepD:META.keep,sid=D?META.kselD:META.ksel;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd34d';x.font='900 26px Jua,system-ui';x.fillText('⭐ 내 카드',W/2,40);
   x.fillStyle='#c9d0e6';x.font='700 14px Jua,system-ui';x.fillText(A.length?`레이드에 가져갈 ${D?'방어':'공격'} 카드 한 장`:D?'순위의 📸 내 덱이나 상자에서 나와요':'순위의 📸 내 덱에서 한 장씩 보관해요',W/2,70,W-20);[['kt0','⚔️ 공격'],['kt1','🛡️ 방어']].forEach(([i,n],j)=>button(i,n,W/2+(j?4:-124),90,120,40,j===D?'#e0409f':'#4a5170'));
@@ -1287,7 +1293,7 @@ cv.addEventListener('pointerup',e=>{clearTimeout(lpT);const dx=e.clientX-swX;if(
   else if(id==='ticket')openTicket();else if(id==='album')openAlbum();else if(id==='alL'||id==='alR'){const n=Math.ceil(META.album.length/Math.max(3,Math.min(8,Math.floor((H-250)/64))));AL.pg=(AL.pg+(id==='alL'?n-1:1))%n;SFX.flip()}else if(/^al\d+$/.test(id))openADeck(META.album[+id.slice(2)],'album');
   else if(id==='adBack')screen=AL.back;else if(id==='adKeep')openKeepPick(AL.t,()=>{screen='adeck'});else if(id==='kpBack')KP.back();else if(/^kp\d+$/.test(id)){KP.sel=+id.slice(2);SFX.flip()}
   else if(id==='kpGo'){const c=kpCards()[KP.sel],D=canDef(c),A=c&&keepAdd(D?META.keepD:META.keep,tkId(KP.t),c);if(!c)return;if(!A){ban('꽉 찼어요',`내 카드는 ${KMAX}장까지. 카드함에서 한 장 버려 주세요`,'#ff8a8a');return}if(D)META.keepD=A;else META.keep=A;saveMeta();SFX.jack();particles(W/2,H*.4,'#ffd34d',90,1.4);KP.back();ban('⭐ 보관!',`${K[c.k].ic} ${K[c.k].n}${D?'':` 힘 ${fmtK(c.p)}`}`,'#ffd34d')}
-  else if(id==='palOpen')openPal();else if(id==='palBack')screen='ticket';else if(id==='palL'||id==='palR'){const n=Math.max(1,Math.ceil(palRows().length/palPer()));PP=(PP+(id==='palL'?n-1:1))%n;SFX.flip()}else if(/^pal\d+$/.test(id)){const p=palRows()[+id.slice(3)];if(p){PAL=samePal(p,PAL)?null:p;SFX.flip()}}else if(id==='keepOpen')openKeep('ticket');else if(id==='keepDef')openKeep('ticket',1);else if(id==='kt0'||id==='kt1'){KP.d=+id[2];KP.del=0;SFX.flip()}else if(id==='keepCol')openKeep('col');else if(id==='kBack')screen=KP.back;else if(/^ks\d+$/.test(id)){const D=KP.d,k=(D?META.keepD:META.keep)[+id.slice(2)],f=D?'kselD':'ksel';if(k){META[f]=META[f]===k.id?null:k.id;KP.del=0;saveMeta();SFX.flip()}}
+  else if(id==='palOpen')openPal();else if(id==='palBack')screen='ticket';else if(id==='palL'||id==='palR'){const n=Math.max(1,Math.ceil(palRows().length/palPer()));PP=(PP+(id==='palL'?n-1:1))%n;SFX.flip()}else if(/^pal\d+$/.test(id)){const p=palRows()[+id.slice(3)];if(p){PAL=samePal(p,PAL)?null:p;SFX.flip()}}else if(id==='keepOpen')openKeep('ticket');else if(id==='keepDef')openKeep('ticket',1);else if(id==='kt0'||id==='kt1'){KP.d=+id[2];KP.del=0;SFX.flip()}else if(id==='keepCol')openKeep('col');else if(id==='kBack')screen=KP.back;else if(/^ks\d+$/.test(id)){const D=KP.d,k=(D?META.keepD:META.keep)[+id.slice(2)],f=D?'kselD':'ksel';if(k){META[f]=META[f]===k.id?null:k.id;KP.del=0;saveMeta();if(!D)pushDeck();SFX.flip()}}
   else if(id==='kDel'){if(!KP.del){KP.del=1;SFX.beat()}else{if(KP.d){META.keepD=META.keepD.filter(k=>k.id!==META.kselD);META.kselD=null}else{META.keep=META.keep.filter(k=>k.id!==META.ksel);META.ksel=null}KP.del=0;saveMeta();SFX.bust()}}else if(id==='adShare')shareDeck();else if(id==='adFav'){const f=AL.t;META.album.forEach(o=>o.fav=o===f?1:0);saveMeta();SFX.jack();ban('⭐ 대표 덱!',NICK?'순위표에서 다른 사람도 볼 수 있어요':'','#ffd34d');pushDeck()}
   else if(id==='keepDeck'){album();saveMeta();SFX.jack();ban('📸 담았어요','순위 화면의 📸에서 볼 수 있어요','#ffd34d')}else if(/^rk_\d+$/.test(id)){const r=RK.show&&RK.show[+id.slice(3)];if(r)openADeck(r.t,'rank',r.nick)}else if(id==='tkBack')screen=screen==='album'?'rank':'title';else if(id==='tkL')TK.pg=Math.max(0,TK.pg-1);else if(id==='tkR')TK.pg++;
   else if(id==='plD')TK.plus=Math.max(0,TK.plus-1);else if(id==='plU')TK.plus=Math.min(PLUSMAX,META.plus,TK.plus+1);else if(id==='tkGo')startRaid(TK.sel,TK.plus);else if(id==='tkLap')lapTicket(TK.sel);
@@ -1494,9 +1500,9 @@ function sgTap(id){if(id==='sgHome'){SFX.flip();sgLeave('title');return}if(id===
 const XMAX=20,XN=['나무 상자','은 상자','금 상자'],XSTONE=[5,10,20];
 const xCount=()=>META.box.length;
 function addBox(g){META.box.push(g);META.box.sort((a,b)=>b-a);let over=null;if(META.box.length>XMAX){over=META.box.pop();COL.stone+=XSTONE[over];saveCol()}saveMeta();return over}
-// 이번 레이드에서 받을 열쇠 수: 첫 보스 1, 내 최고 단계 다시 1, 새 단계 1
-const keyWin=(k,lv0)=>(k>=1?1:0)+(lv0>=1&&k>=lv0?1:0)+(k>lv0?1:0);
-function raidKeys(){if(!RUN||!RUN.raid)return;if(RUN.lv0==null)RUN.lv0=META.raidLv||0;const n=keyWin(raidBar(RUN.raidDmg||0).k-1,RUN.lv0),d=n-(RUN.keyN||0);if(d<=0)return;RUN.keyN=n;META.keys+=d;saveMeta();setTimeout(()=>keyFx(d),700)}
+// 이번 레이드에서 받을 열쇠 수: 깬 단계마다 하나. 한 번에 여러 단계를 깨도 다 받음
+const keyWin=k=>Math.max(0,k);
+function raidKeys(){if(!RUN||!RUN.raid)return;const n=keyWin(raidBar(RUN.raidDmg||0).k-1),d=n-(RUN.keyN||0);if(d<=0)return;RUN.keyN=n;META.keys+=d;saveMeta();setTimeout(()=>keyFx(d),700)}
 function keyFx(d){if(screen!=='fight')return;const l=L(),X=W/2,Y=l.enY+20;SFX.jack();fxRays(X,Y,'#ffe45a',14,W*.4,1);fxo(1.3,p=>{const k=KF([[0,[.1]],[.18,[1.5]],[.3,[1.2]],[.85,[1.2]],[1,[.2]]],p)[0];x.save();x.translate(X,Y+(p>.85?(p-.85)*400:0));x.scale(k,k);drawKey(0,0,1,-.5+Math.sin(p*16)*.12*(1-p));x.restore();x.textAlign='center';x.textBaseline='middle';x.font='900 28px Jua,system-ui';if(p<.85)ot(`열쇠 +${d}`,X,Y+56,'#ffe45a',7)})}
 // 상자 하나 열기
 function bestTicket(){return META.tickets.concat(META.album||[]).filter(okTicket).sort((a,b)=>b.cp-a.cp)[0]||null}
