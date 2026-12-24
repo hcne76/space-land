@@ -755,7 +755,7 @@ function drawKeepPick(){const cs=kpCards(),old=META.keep.find(k=>k.id===tkId(KP.
 let PAL=null,PP=0;
 const palRows=()=>(RK.rows||[]).filter(r=>!(r.id===RK.me&&r.nick===NICK)).map(r=>({id:r.id,nick:String(r.nick||'').slice(0,10),t:rowDeck(r)})).filter(r=>r.t&&r.nick).sort((a,b)=>b.t.cp-a.t.cp);
 const samePal=(a,b)=>!!a&&!!b&&a.id===b.id&&a.nick===b.nick;
-function openPal(){PP=0;SFX.flip();screen='pal';if(!RK.ok&&!RK.loading)loadRanks()}
+function openPal(){PP=0;SFX.flip();screen='pal';if(!RK.loading)loadRanks()}
 const palPer=()=>Math.max(3,Math.floor((H-250)/64));
 function drawPal(){const A=palRows(),per=palPer(),pages=Math.max(1,Math.ceil(A.length/per)),bw=Math.min(360,W-24),bx=W/2-bw/2;PP=Math.min(PP,pages-1);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd34d';x.font='900 26px system-ui';x.fillText('👫 친구와 함께',W/2,40);
   x.fillStyle='#c9d0e6';x.font='700 14px system-ui';x.fillText(A.length?'친구의 대표 덱이 옆에서 같이 때려요':RK.loading?'불러오는 중…':'아직 덱을 올린 친구가 없어요',W/2,72,W-20);
@@ -793,7 +793,7 @@ function drawTicket(){const T=META.tickets,per=Math.max(2,Math.min(6,Math.floor(
 // 🎁 맵을 깨면: 보물상자 9개 → 멈출까, 더 갈까
 let BX=null;
 function mapClear(){const msgs=[];if(!RUN.map&&RUN.threat>=META.threat&&META.threat<5)META.threat=RUN.threat+1;saveMeta();
-  RUN.pend=(RUN.pend||0)+1;album();saveMeta();RUN.clearMsg=msgs.join(' · ');const n=boxPicks(RUN.map||0,lapDmg());BX={b:rollBoxes(RUN.map||0),left:n,n,open:{},t:0};banner=null;screen='boxes'}
+  RUN.pend=(RUN.pend||0)+1;album();saveMeta();pushDeck();RUN.clearMsg=msgs.join(' · ');const n=boxPicks(RUN.map||0,lapDmg());BX={b:rollBoxes(RUN.map||0),left:n,n,open:{},t:0};banner=null;screen='boxes'}
 const boxInfo=b=>b.t==='stone'?['🪨',`강화석 ${b.n}`,'#c9d3e6']:b.t==='gstone'?['💎',`빛나는 강화석 ${b.n}`,'#8fe0ff']:b.t==='card'?[SPEC[b.c.sp].ic,`${GN[b.c.g]} ${SPEC[b.c.sp].n}`,gcol(b.c.g)]:b.t==='plus'?['🎯',b.n>1?`목표 +5 ${b.n}개`:'목표 +5','#ffd34d']:b.t==='sp'?['🌳',`스킬 점수 ${b.n}`,'#7cff9a']:['🎫',`티켓 ${b.n}장!`,'#c48aff'];
 function openBox(i){if(!BX||BX.left<=0||BX.open[i]||(BX.t&&performance.now()-BX.t<350))return;const b=BX.b[i];BX.open[i]=1;BX.left--;BX.t=performance.now();
   if(b.t==='stone')COL.stone+=b.n;else if(b.t==='gstone')COL.gstone+=b.n;else if(b.t==='card')addCol(b.c);else if(b.t==='plus')META.plus+=b.n;else if(b.t==='sp')META.sp+=b.n;else RUN.pend+=b.n;saveCol();saveMeta();
@@ -1018,8 +1018,10 @@ async function startCloud(){if(!FB)return;lg('lgOk').onclick=()=>doLogin(false);
   if(!ACC){openLogin();return}
   // 다른 폰에서 더 나중에 했으면 그 기록을 씀
   SYNC=true;try{const v=await fb('saves/'+ACC.id);const d=v&&parseSave(v);if(d&&(+v.t||0)>(ACC.t||0)&&screen==='title'){ACC.t=+v.t;ACC.dirty=0;ACC.rid=d.rid;saveAcc();setPlayer(d)}else if(!v||(ACC.t||0)>(+v.t||0)){ACC.dirty=1}}catch(e){}SYNC=false;
-  cloudOn=true;cloudPush()}
-async function saveScoreFb(sc,r){if(!ACC)return;const old=await fb('ranks/'+ACC.rid),cur=Object.assign({},old||{});let ch=!old||cur.nick!==NICK;cur.nick=NICK;
+  cloudOn=true;cloudPush();if(META.album.length)pushDeck()}
+let FBQ=Promise.resolve();
+function saveScoreFb(sc,r){const p=FBQ.then(()=>saveRow(sc,r));FBQ=p.catch(()=>{});return p}
+async function saveRow(sc,r){if(!ACC)return;const old=await fb('ranks/'+ACC.rid),cur=Object.assign({},old||{});let ch=!old||cur.nick!==NICK;cur.nick=NICK;
   if(sc>(+cur.score||0)){Object.assign(cur,{score:sc,weapon:r.weapon,threat:r.threat||0,won:!!r.won,cp:r.cp||0,at:Date.now()});ch=true}
   if((r.hit||0)>(+cur.hit||0)){Object.assign(cur,{hit:r.hit,hitW:r.weapon});ch=true}
   if((r.raid||0)>(+cur.raid||0)){Object.assign(cur,{raid:r.raid,raidW:r.weapon});ch=true}
