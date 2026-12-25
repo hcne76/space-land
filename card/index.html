@@ -399,7 +399,10 @@ function recDel(n,by=delBy()){const kb=keepBig(),cand=RUN.deck.filter(c=>!keepCa
   if(by==='big')return cand.filter(c=>c.v>=REC_HI).sort((a,b)=>b.v-a.v||bad(b)-bad(a)).slice(0,k);
   return cand.filter(c=>bad(c)||by==='other'&&c.v<7).sort((a,b)=>bad(b)-bad(a)||last(a)-last(b)||b.v-a.v).slice(0,k)}
 const bestPow=cs=>cs.filter(c=>pathF(c)>=1).sort((a,b)=>cardPow(b,1)-cardPow(a,1))[0]||null;
-const recUp=list=>bestPow(list.filter(c=>ATKK.includes(c.k)));
+// 막는 양 1이 공격에 얼마나 더해지나: 스킬은 늘, 방패 돌진은 같은 손에 나올 만큼만
+const blkConv=()=>{if(!RUN||sk('fire',7))return 0;const n=RUN.deck.length,p=Math.min(1,3/Math.max(1,n-1));return RUN.deck.filter(c=>c.sp==='reflect').reduce((a,c)=>a+spS(c)*p,0)+(sk('wall',2)?2:0)+(sk('wall',6)?10:0)};
+const upGain=c=>{const q=blkConv(),n={...c,lv:(c.lv||0)+1};return c.k==='shield'?(blkOf(n)-blkOf(c))*(sk('wall',0)?1.5:1)*(sk('wall',5)?.85:1)*q:cardPow(c,1)*(upX(c)-1)+(jbBlk(n)-jbBlk(c))*q};
+const recUp=list=>{const a=bestPow(list.filter(c=>ATKK.includes(c.k))),s=list.filter(c=>c.k==='shield').sort((p,q)=>upGain(q)-upGain(p))[0];return s&&upGain(s)>(a?upGain(a):0)?s:a};
 function recMerge(ks){return ks.map(k=>({k,t:mergeSet(k)})).filter(o=>pathF(o.t[0])>=1).sort((a,b)=>(pathF(b.t[0])-pathF(a.t[0]))||b.t.reduce((s,c)=>s+c.p,0)-a.t.reduce((s,c)=>s+c.p,0)).map(o=>o.k)[0]||null}
 const recCard=list=>list.filter(c=>c.k==='luck')[0]||list.find(c=>{const h=jbHint(c);return h&&h.f>=1})||bestPow(list.filter(c=>ATKK.includes(c.k)))||list.find(c=>pathF(c)>=1)||null;
 // 이번 보상에서 무엇을 할지: del / merge / up / card
@@ -1220,12 +1223,12 @@ function drawDeck(){homeBtn(10,12);x.textAlign='center';x.textBaseline='middle';
   if(recs.length)button('rec',`👍 추천대로 ${recs.length}장 버리기`,W/2-130,H-152,260,54,'#1f9d55');
   if(DK.back&&DK.left===DK.n)button('deckBack','◀',Math.max(8,W/2-176),H-84,60,58,'#4a5170');
   button('deckDone','다 뺐어요',W<360?78:W/2-110,H-84,W<360?W-88:220,58,'#e0409f')}
-function event(){const run=RUN,at=RUN.stage,go=()=>{if(RUN!==run||RUN.stage!==at)return;RUN.stage++;goFight()},ups=upgradeOffer(99).filter(c=>ATKK.includes(c.k)).sort((a,b)=>cardPow(b,1)-cardPow(a,1));screen='choice';choice={title:'🪙 도박꾼 고블린',sub:'"하나 골라 봐. 뭐든 줄게."',deck:1,items:[
+function event(){const run=RUN,at=RUN.stage,go=()=>{if(RUN!==run||RUN.stage!==at)return;RUN.stage++;goFight()},upA=upgradeOffer(99),up1=recUp(upA)||upA.filter(c=>ATKK.includes(c.k)).sort((a,b)=>cardPow(b,1)-cardPow(a,1))[0],ups=up1?[up1]:[];screen='choice';choice={title:'🪙 도박꾼 고블린',sub:'"하나 골라 봐. 뭐든 줄게."',deck:1,items:[
   {ic:'💣',n:'대포',d:'🔥 힘 400 대포 한 장',act:()=>{RUN.deck.push(C('cannon',11,'fire',400));go()}},
   {ic:'💚',n:`체력 +${15*HPX}`,d:'지금 회복',act:()=>{RUN.hp=Math.min(RUN.max,RUN.hp+15*HPX);go()}},
   {ic:'✂️',n:'2장 빼기',d:'덱 깎기',act:()=>openDeck(2,()=>{go()})},
-  hasLuck()?{ic:'⬆️',n:'가장 센 카드 강화',d:'힘을 더 세게',lock:ups.length?null:'강화할 카드가 없어요',act:()=>{const c=ups[0],o=c.p;upgrade(c);SFX.jack();if(!upFx(c))ban('강화!',`${K[c.k].ic} ${K[c.k].n} 힘 ${fmtK(o)} → ${fmtK(c.p)}`,TIERC(tierOf(c)));
-    const me=choice={title:'⬆️ 강화 완료',sub:'카드를 누르면 바로 다음으로',deck:1,items:[{card:c,note:`힘 ${fmtK(o)} → ${fmtK(c.p)}`,act:go}]};
+  hasLuck()?{ic:'⬆️',n:'가장 센 카드 강화',d:ups.length?`${K[ups[0].k].n} ${upW(ups[0])} ${upN(ups[0])} → ${upN(ups[0],1)}`:'힘을 더 세게',lock:ups.length?null:'강화할 카드가 없어요',act:()=>{const c=ups[0],o=upN(c);upgrade(c);SFX.jack();if(!upFx(c))ban('강화!',`${K[c.k].ic} ${K[c.k].n} ${upW(c)} ${o} → ${upN(c)}`,TIERC(tierOf(c)));
+    const me=choice={title:'⬆️ 강화 완료',sub:'카드를 누르면 바로 다음으로',deck:1,items:[{card:c,note:`${upW(c)} ${o} → ${upN(c)}`,act:go}]};
     const wait=()=>{if(RUN!==run||RUN.stage!==at)return;if(screen==='choice'&&choice===me)go();else setTimeout(wait,600)};setTimeout(wait,1800)}}
   :{ic:'🍀',n:'운명 1장',d:'목표에 맞춰 주는 카드 (덱에 1장만)',act:()=>{RUN.deck.push(C('luck',0,'storm'));go()}}]}}
 
@@ -1596,7 +1599,7 @@ function drawVsEnd(){const V=VS,e=V.over,k=Math.min(1.1,H/715);lgBtn(W-78,12,68,
   const oa=!V.solo&&V.O&&(+V.O.ag||0)>V.S.g,y=H*.69;if(V.gone||V.ai&&!V.solo)vsT(V.gone?'상대가 나갔어요':'연결이 끊긴 판이라 세지 않아요',W/2,y+20,16,'#ffb3c0');else{button('vsAgain',V.S.ag?'상대를 기다려요…':'🔁 한 판 더',W/2-130,y,260,62,V.S.ag?'#4a5170':'#e0409f');if(oa&&!V.S.ag)vsT(`${V.op.n}: 한 판 더 해요!`,W/2,y-18,15,'#7cff9a')}button('vsHome','그만하기',W/2-90,y+76,180,50,'#4a5170')}
 function vsAskHome(){SFX.flip();if(VS.ph==='end'){vsLeave();return}screen='choice';choice={sg:1,recI:-1,skill:1,vs:1,back:()=>{screen='vs'},title:'그만하고 나갈까요?',sub:'대전이 여기서 끝나요',items:[{ic:'▶️',n:'계속하기',d:'있던 곳으로',act:()=>{screen='vs'}},{ic:'🚪',n:'나가기',d:'방에서 나가요',act:vsLeave}]}}
 // 휴대폰에 옛 판이 남아 있으면 1대1에 들어갈 때 새 판으로 바꿔 엶 (이 화면에는 하던 판이 없어서 잃을 것이 없음)
-const GAMEV=40;
+const GAMEV=41;
 async function vsFresh(){try{if(!/github\.io$/.test(location.hostname))return;const v=parseInt(await(await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text());if(v>GAMEV&&screen==='ticket'&&!VSW&&!new RegExp('[?&]v='+v+'(&|$)').test(location.search)){ban('새 판으로 바꾸는 중…','','#ffd34d');setTimeout(()=>{if(screen==='ticket'&&!VSW&&!VS)location.replace(location.pathname+'?v='+v)},700)}}catch(e){}}
 function openVs(){if(askPdk(openVs))return;TK={sel:0,plus:0,vs:1};SFX.flip();screen='ticket';vsFresh()}
 function vsTap(id){if(id.startsWith('vsbs')){const i=+id[4];do VSBI[i]=(VSBI[i]+1)%4;while([0,1,2].some(j=>j!==i&&!slotDeck(j)&&VSBI[j]===VSBI[i]));SFX.flip();return}if(id==='vsOpen')openVs();else if(id==='vsNew')vsCreate();else if(id==='vsNum'){VSK={v:'',msg:''};SFX.flip();screen='vsk'}else if(id==='vsSolo'){SFX.jack();vsSolo()}
@@ -1681,6 +1684,7 @@ function unstick(dt){if(screen!=='fight'||!F||F.phase==='player'||F.phase==='nex
 function loop(ts){requestAnimationFrame(loop);try{spxSet(autoSpd());tick(performance.now())}catch(e){console.error(e)}}
 // 자동이 켜진 결투·레이드에서만 빨라짐. 상자, 더 갈까, 습격, 1대1은 늘 1배
 const autoSpd=()=>META.auto&&RUN&&!LOG&&['fight','choice','deck','load'].includes(screen)&&!(screen==='choice'&&choice&&choice.sg)?META.spd||1:1;
+let flO=null,flR=0;
 function tick(ts){let dt=Math.min(.05*SPX,(ts-last)/1000||0);last=ts;
   if(freeze>0){freeze-=dt;dt*=.08}
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);
@@ -1690,7 +1694,9 @@ function tick(ts){let dt=Math.min(.05*SPX,(ts-last)/1000||0);last=ts;
   shake=Math.max(0,shake-dt*40);hurt.me=Math.max(0,hurt.me-dt);hurt.en=Math.max(0,hurt.en-dt);
   if(flash){flash.l-=dt;if(flash.l<=0)flash=null}if(banner){banner.l-=dt;if(banner.l<=0)banner=null}
   if(screen==='fight'&&F&&F.phase==='busy'&&!banner){qT-=dt*SPD;if(qT<=0){const e=queue.shift();if(e){const fly=e.t==='base'&&e.mine&&!AN.away;step(e);qT=e.ch?(e.t==='hit'?.3:.4):e.t==='hit'?1:e.t==='ally'?.75:e.t==='mul'?.42:e.t==='base'?fly?.85:.5:e.t==='atk'?.34:.4}else if(!F.over){F.phase='next'}}}
-  vsTick();anTick(dt);unstick(dt);autoTick(dt);render(dt)}
+  vsTick();anTick(dt);unstick(dt);autoTick(dt);
+  if(flash&&flash!==flO){const r=window.performance.now();if(SPX>1&&r-flR<400)flash=null;else flR=r}flO=flash;
+  render(dt)}
 // ===== 🤖 자동 (아이들용): 뽑기·멈춤, 보상, 스킬 찍기를 알아서 =====
 let AUTO_T=0;
 function autoBtn(id){pressed=id;longP=false;cv.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch',clientX:-99,clientY:-99}))}
