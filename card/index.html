@@ -511,7 +511,7 @@ const sgRec=o=>{const g=o.findIndex(q=>q.t==='tgt');if(g>=0)return g;const h=o.f
 function sgTake(o){if(o.t==='tgt')SG.item++;else if(o.t==='up')o.cs.forEach(c=>{c.p*=c.lv===4?3:2;c.lv++});else if(o.t==='sk'){const m=RUN.max;RUN.sk[o.i]=true;RUN.max=sgMax();if(RUN.max>m)RUN.hp+=RUN.max-m;RUN.hp=Math.min(RUN.hp,RUN.max)}else if(o.t==='del'){if(o.add)RUN.deck.push(...o.add.map(c=>({...c})));o.cs.forEach(removeCard)}else RUN.deck.push(...o.cs.map(c=>({...c})));SG.lv++}
 // ================= 가족과 1대1 대전: 규칙 =================
 // 각자 자기 휴대폰에서 자기 덱을 뽑고, 멈추면 결과(합, 힘, 막기, 회복)를 서로 보냄. 두 휴대폰이 같은 식으로 계산해 같은 체력이 나옴
-const VST=30,VSHP=10000,VSR=15,VSD=2100; // 목표, 체력, 가장 긴 라운드, 보통 한 방
+const VSV=35,VST=30,VSHP=20000,VSH0=10000,VSR=20,VSD=2100; // 규칙 판 번호(두 휴대폰이 같아야 함), 목표, 체력, 회복·부활의 기준, 가장 긴 라운드, 보통 한 방.
 let VS=null;
 function vsRun(t){RUN=unpackTicket(t);RUN.raid=0;RUN.map=0;RUN.vs=1;F=null}
 function vsRound(){const o=F;F={siege:1,vs:1,tgt:VST,base:VST,e:{n:'',hp:1e90,max:1e90,res:{},atk:1,stop:0,deck:[]},round:(o?o.round:0)+1,me:side(),en:{cards:[],total:999,bust:false},pile:shuffle(RUN.deck),epile:[],phase:'player',over:null,tok:{me:0,en:0},mv:['d','d'],rewind:0,blkN:0,echo:o?o.echoNext||0:0,echoNext:0,chal:0,swallow:null}}
@@ -534,11 +534,13 @@ const vsGuard=cs=>cs.reduce((g,c)=>g*(c.k==='big'?.5:c.k==='shield'||c.jb&1?.85:
 const vsRank=(a,v)=>{if(!a.length)return .5;let lo=0,eq=0;for(const q of a){if(q<v-1e-9)lo++;else if(q<=v+1e-9)eq++}return(lo+eq/2)/a.length};
 // 내 손패의 결과
 function vsResult(fc,adv){const m=F.me,raw=vsRaw(),cs=m.bust?[]:m.cards,u=raw>0?vsRank(fc.a,Math.log(raw)):0;
-  return{T:m.total,b:m.bust?1:0,A:raw>0?Math.round(VSD*Math.pow(2.1,2*u-1)*adv*(m.bust?.35:1)):0,G:Math.round(vsGuard(cs)*100)/100,H:Math.round(VSHP*cs.reduce((a,c)=>a+(c.k==='heal'?.06:c.k==='well'?.12:0),0)),R:cs.some(c=>c.k==='root')?1:0}}
-// 한쪽이 다른 쪽에게 주는 데미지: 딱 맞으면 ×1.5, 합이 높으면 ×1.2, 6라운드부터 조금씩 세짐
-function vsHit(a,b,r){if(!a.A)return{d:0,p:[]};const p=[];let d=a.A;const f=(n,v)=>{p.push([n,v]);d*=v};if(!a.b&&a.T===VST)f('딱!',1.5);if(!a.b&&(b.b||a.T>b.T))f('높은 합',1.2);if(r>5)f('뜨거워짐',1+.15*(r-5));if(b.G<1)f('막기',b.G);return{d:Math.round(d),p}}
+  return{T:m.total,b:m.bust?1:0,A:raw>0?Math.round(VSD*Math.pow(2.1,2*u-1)*adv*(m.bust?.35:1)):0,G:Math.round(vsGuard(cs)*100)/100,H:Math.round(VSH0*cs.reduce((a,c)=>a+(c.k==='heal'?.06:c.k==='well'?.12:0),0)),R:cs.some(c=>c.k==='root')?1:0}}
+// 한쪽이 다른 쪽에게 주는 데미지: 딱 맞으면 ×1.5, 합이 높으면 ×1.2, 9라운드부터 조금씩 세짐
+// 역전의 불꽃: 체력이 뒤질수록 한 방이 세짐(두 배까지). i=때리는 쪽
+const vsFire=(hp,i)=>Math.round(Math.max(1,Math.min(2,1+2*(hp[1-i]-hp[i])/VSHP))*10)/10;
+function vsHit(a,b,r,fire=1){if(!a.A)return{d:0,p:[]};const p=[];let d=a.A;const f=(n,v)=>{p.push([n,v]);d*=v};if(!a.b&&a.T===VST)f('딱!',1.5);if(!a.b&&(b.b||a.T>b.T))f('높은 합',1.2);if(fire>1)f('🔥역전',fire);if(r>8)f('뜨거워짐',1+.15*(r-8));if(b.G<1)f('막기',b.G);return{d:Math.round(d),p}}
 // 두 결과로 체력을 고침. hp·root는 [나, 상대]
-function vsApply(hp,rt,me,op,r){const o=[0,1].map(i=>{const a=i?op:me,b=i?me:op,h=vsHit(b,a,r),self=a.b?600:0;let v=Math.min(VSHP,hp[i]+a.H)-h.d-self,up=0;if(a.R)rt[i]=1;if(v<=0&&rt[i]===1){rt[i]=2;v=VSHP*.3;up=1}hp[i]=Math.round(v);return{hit:h,self,heal:a.H,up}});return o}
+function vsApply(hp,rt,me,op,r){const h0=hp.slice(),o=[0,1].map(i=>{const a=i?op:me,b=i?me:op,h=vsHit(b,a,r,vsFire(h0,1-i)),self=a.b?600:0;let v=Math.min(VSHP,hp[i]+a.H)-h.d-self,up=0;if(a.R)rt[i]=1;if(v<=0&&rt[i]===1){rt[i]=2;v=VSH0*.3;up=1}hp[i]=Math.round(v);return{hit:h,self,heal:a.H,up}});return o}
 const vsOver=(hp,r)=>hp[0]>0&&hp[1]>0&&r<VSR?null:hp[0]===hp[1]?'draw':hp[0]>hp[1]?'win':'lose';
 // 담은 덱이 없는 칸에 넣는 기본 덱
 const VSB={};function vsBasic(i){const w=['fire','wall','storm'][i];if(VSB[w])return VSB[w];const R0=RUN,F0=F,r0=rnd;rnd=seeded(77+i);newRun(w,0);RUN.sk=Array(9).fill(false);applyStats([]);RUN.deck=RUN.deck.filter(c=>c.k!=='luck');RUN.id='basic'+i;VSB[w]=packTicket();rnd=r0;RUN=R0;F=F0;return VSB[w]}
@@ -1433,8 +1435,8 @@ const VSIDLE=20,VSLOST=25,VSOLD=2*3600*1000;
 const vsPart=o=>({t:Date.now(),d:JSON.stringify(o)}),vsRead=p=>{try{return p&&typeof p.d==='string'&&p.d.length<12000?JSON.parse(p.d):null}catch(e){return null}};
 const vsPath=k=>`rooms/${VS.code}/${k}`,vsKey=me=>(me?VS.host:!VS.host)?'h':'g';
 function vsMe(t){const fc=vsForce(t);return{id:newId(),n:NICK||'손님',hr:HERO,t:{w:t.w,cp:t.cp,mx:t.mx,st:t.st,sk:t.sk,m:0,d:t.d},mu:fc.mu,fc}}
-const vsIntro=p=>({id:p.id,n:p.n,hr:p.hr,t:p.t,mu:p.mu});
-function vsPeer(o){if(!o||!okTicket(o.t)||!o.t.d.every(Array.isArray))return null;return{id:String(o.id||'').slice(0,20),n:String(o.n||'손님').slice(0,10),hr:HEROES.includes(o.hr)?o.hr:'knight',t:o.t,mu:Number.isFinite(+o.mu)?+o.mu:0}}
+const vsIntro=p=>({v:VSV,id:p.id,n:p.n,hr:p.hr,t:p.t,mu:p.mu});
+function vsPeer(o){if(!o||!okTicket(o.t)||!o.t.d.every(Array.isArray))return null;return{v:+o.v||0,id:String(o.id||'').slice(0,20),n:String(o.n||'손님').slice(0,10),hr:HEROES.includes(o.hr)?o.hr:'knight',t:o.t,mu:Number.isFinite(+o.mu)?+o.mu:0}}
 function vsRes(q){if(!q||typeof q!=='object')return null;const n=(v,a,b)=>Math.max(a,Math.min(b,+v||0));return{T:n(q.T,0,99),b:q.b?1:0,A:n(q.A,0,20000),G:n(q.G,.01,1),H:n(q.H,0,VSHP),R:q.R?1:0,c:(Array.isArray(q.c)?q.c:[]).slice(0,30).map(unpackCard).filter(Boolean)}}
 function vsMake(o){VS={code:'',host:false,solo:0,m:0,op:null,ai:null,S:{g:0,r:0,n:0},O:null,seen:performance.now(),ot:0,sent:-1e9,dirty:1,busy:0,err:0,ph:'room',hp:[VSHP,VSHP],vis:[VSHP,VSHP],rt:[0,0],win:[0,0],Q:[],...o}}
 const vsErr=e=>e&&(e.code===401||e.code===403)?['아직 준비 중!','저장소 규칙을 붙여 넣으면 열려요']:['연결이 안 돼요','인터넷을 확인하고 다시 눌러 주세요'];
@@ -1443,14 +1445,14 @@ function vsMenu(a,b){vsDrop();TK={sel:TK.sel||0,plus:0,vs:1};screen='ticket';if(
 let VSW=0; // 방을 만들거나 들어가는 중
 async function vsCreate(){if(VSW)return;VSW=1;const t=vsDeckAt(TK.sel);ban('방 만드는 중…','','#fff');try{let code='';for(let i=0;i<8&&!code;i++){const c=String(1000+Math.floor(Math.random()*9000)),h=await fb(`rooms/${c}/h`);if(!h||Date.now()-(+h.t||0)>VSOLD)code=c}if(!code)throw new Error('full');
     const me=vsMe(t);vsMake({code,host:true,me,m:META.vsm?1:0});VS.S.m=VS.m;await fb('rooms/'+code,{h:vsPart(vsIntro(me)),sh:vsPart(VS.S)});if(screen!=='ticket'){vsLeave();return}VS.dirty=0;VS.sent=performance.now();SFX.jack();banner=null;screen='vsr'}catch(e){VS=null;ban(...vsErr(e),'#ff9a6a')}finally{VSW=0}}
-async function vsJoin(code){if(VSW)return;VSW=1;VSK.msg='들어가는 중…';try{const q=await fb('rooms/'+code),h=q&&q.h,op=vsPeer(vsRead(h));if(!op||Date.now()-(+h.t||0)>VSOLD){VSK={v:'',msg:'그 번호의 방이 없어요'};SFX.block();return}if(q.g){VSK={v:'',msg:'벌써 두 사람이 있는 방이에요'};SFX.block();return}
+async function vsJoin(code){if(VSW)return;VSW=1;VSK.msg='들어가는 중…';try{const q=await fb('rooms/'+code),h=q&&q.h,op=vsPeer(vsRead(h));if(!op||Date.now()-(+h.t||0)>VSOLD){VSK={v:'',msg:'그 번호의 방이 없어요'};SFX.block();return}if(op.v!==VSV){VSK={v:'',msg:'두 휴대폰의 게임 판이 달라요. 둘 다 새로고침해 주세요'};SFX.block();return}if(q.g){VSK={v:'',msg:'벌써 두 사람이 있는 방이에요'};SFX.block();return}
     const me=vsMe(vsDeckAt(TK.sel));vsMake({code,host:false,me,op});await fb(vsPath('sg'),vsPart(VS.S));await fb(vsPath('g'),vsPart(vsIntro(me)));const g=vsRead(await fb(vsPath('g')));if(!g||g.id!==me.id){VS=null;VSK={v:'',msg:'벌써 두 사람이 있는 방이에요'};return}
     if(screen!=='vsk'){vsLeave();return}VS.dirty=0;VS.sent=VS.seen=performance.now();VS.m=vsRead(q.sh)&&vsRead(q.sh).m?1:0;SFX.jack();screen='vsr'}catch(e){VS=null;const m=vsErr(e);VSK={v:'',msg:m[0]+'. '+m[1]}}finally{VSW=0}}
 // 나가기: 상대에게 알리고 방을 지움
 function vsLeave(){const V=VS;if(V&&!V.solo){const c=V.code,no=()=>{};if(V.host)fb('rooms/'+c,null).catch(no);else if(!V.gone)fb(`rooms/${c}/sg`,vsPart({bye:1})).then(()=>fb(`rooms/${c}/g`,null)).catch(no)}vsMenu()}
 async function vsNet(){const V=VS;if(!V||V.solo||V.gone||V.busy||!V.code||VSW)return;V.busy=1;const now=performance.now();
   try{if(V.dirty||now-V.sent>4000){V.dirty=0;V.sent=now;try{await fb(`rooms/${V.code}/s${V.host?'h':'g'}`,vsPart(V.S))}catch(e){V.dirty=1;throw e}}
-    if(VS!==V)return;if(V.host&&!V.op){const op=vsPeer(vsRead(await fb(`rooms/${V.code}/g`)));if(VS===V&&op){V.op=op;V.O=null;V.ot=0;V.seen=performance.now();SFX.jack();particles(W*.73,H*.45,'#ffd34d',50)}return}
+    if(VS!==V)return;if(V.host&&!V.op){const op=vsPeer(vsRead(await fb(`rooms/${V.code}/g`)));if(VS===V)V.old=!!op&&op.v!==VSV;if(VS===V&&op&&!V.old){V.op=op;V.O=null;V.ot=0;V.seen=performance.now();SFX.jack();particles(W*.73,H*.45,'#ffd34d',50)}return}
     const q=await fb(`rooms/${V.code}/s${V.host?'g':'h'}`);if(VS!==V)return;V.err=0;if(!q){if(!V.host)vsBye();return}if(q.t!==V.ot){V.ot=q.t;V.seen=performance.now();const o=vsRead(q);if(o)vsGot(o)}}
   catch(e){V.err++}finally{V.busy=0}}
 setInterval(vsNet,700);
@@ -1532,15 +1534,19 @@ const vsT=(t,px,py,s,c,lw,mw)=>{x.textAlign='center';x.textBaseline='middle';x.f
 const vsNums=(v,y)=>{const s=Math.min(62,W*.17);for(let i=0;i<4;i++){const px=W/2+(i-2)*(s+8)+4,c=v[i];rr(px,y,s,s*1.2,14);x.fillStyle=c?'#ffd23f':'#3a2a63';x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();if(c){x.textAlign='center';x.textBaseline='middle';x.font=`900 ${s*.8}px Jua,system-ui`;x.fillStyle=INK;x.fillText(c,px+s/2,y+s*.63)}}return y+s*1.2};
 function drawVsKey(){button('vsBack','◀ 뒤로',10,12,96,44,'#4a5170');vsT('방 번호를 눌러요',W/2,Math.max(80,H*.13),24,'#ffd34d',5);const y=vsNums(VSK.v,H*.18);x.font='700 14px Jua,system-ui';x.fillStyle='#ffb3a0';x.textAlign='center';x.textBaseline='middle';wrap(VSK.msg||'',W/2,y+24,W-40);
   const bw=Math.min(100,(W-60)/3),y0=y+56,bh=Math.min(72,(H-y0-20)/4-8);['1','2','3','4','5','6','7','8','9','','0','←'].forEach((k,i)=>{if(k)button('vsn'+(k==='←'?'x':k),k,W/2+(i%3-1.5)*(bw+8)+4,y0+Math.floor(i/3)*(bh+8),bw,bh,'#4a5170')})}
-function drawVsRoom(){const V=VS,k=Math.min(1.1,H/715);button('vsBack','◀ 뒤로',10,12,96,44,'#4a5170');vsT('방 번호',W/2,Math.max(76,H*.13),24,'#ffd34d',5);const y=vsNums(V.code,H*.18);x.font='700 14px Jua,system-ui';x.textAlign='center';x.fillStyle=V.err>2?'#ff9a8a':'#c9d0e6';x.fillText(V.err>2?'연결이 약해요. 다시 잇는 중…':V.op?'둘 다 들어왔어요!':'다른 휴대폰에서 이 숫자를 눌러요',W/2,y+20,W-20);
+function drawVsRoom(){const V=VS,k=Math.min(1.1,H/715);button('vsBack','◀ 뒤로',10,12,96,44,'#4a5170');vsT('방 번호',W/2,Math.max(76,H*.13),24,'#ffd34d',5);const y=vsNums(V.code,H*.18);x.font='700 14px Jua,system-ui';x.textAlign='center';x.fillStyle=V.err>2?'#ff9a8a':'#c9d0e6';x.fillText(V.err>2?'연결이 약해요. 다시 잇는 중…':V.old?'상대 휴대폰을 새로고침하고 다시 들어와 주세요':V.op?'둘 다 들어왔어요!':'다른 휴대폰에서 이 숫자를 눌러요',W/2,y+20,W-20);
   const hy=H*.575,l=[V.me,V.op];l.forEach((p,i)=>{const px=W*(i?.73:.27);x.globalAlpha=p?1:.3;vsHero(p?p.hr:'girl',px,hy,.48*k,p?{cards:[0,0],bust:false}:null);x.globalAlpha=1;vsT(p?p.n:'기다리는 중',px,hy+20,16,p?'#fff':'#b9a9ee',4,W*.42);if(p){x.font='700 13px Jua,system-ui';x.fillStyle='#d9d0f6';x.fillText(`${SUIT[p.t.w].ic} ${WNAME(p.t.w)}`,px,hy+42)}});vsT('VS',W/2,hy-60*k,32,'#ff6a9a',7);
   const bw=Math.min(172,(W-36)/2),yy=H*.665,h=Math.min(104,H*.15);[['⚖️','힘을 맞춰서','누구나 이길 수 있어요'],['💪','키운 힘으로','센 덱이 더 세게 때려요']].forEach(([a,b,c],i)=>{const px=W/2+(i?6:-bw-6),on=V.m===i;if(V.host)buttons.push({id:'vsm'+i,x:px,y:yy,w:bw,h});x.globalAlpha=on||V.host?1:.35;rr(px,yy,bw,h,16);x.fillStyle=on?'#6a4fc0':'#3a2a63';x.fill();x.lineWidth=on?6:3;x.strokeStyle=on?'#ffd34d':INK;x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font=`${h*.32}px Jua,system-ui`;x.fillText(a,px+bw/2,yy+h*.25);vsT(b,px+bw/2,yy+h*.58,18);x.font='700 12px Jua,system-ui';x.fillStyle='#d9d0f6';x.fillText(c,px+bw/2,yy+h*.82,bw-10);x.globalAlpha=1});
   if(V.host)button('vsGo',V.op?'시작!':'기다리는 중…',W/2-110,H-80,220,60,V.op?'#e0409f':'#4a5170');else vsT('곧 시작해요…',W/2,H-50,18,'#ffd34d')}
+// 역전의 불꽃: 뒤진 쪽 뒤에서 타오르고, 체력 막대 오른쪽에 몇 배인지
+function vsFlame(i,px,py,k){const V=VS,f=vsFire(V.vis,i);if(f<1.1)return;const now=performance.now(),g=.55+.6*(f-1);x.save();x.translate(px,py);x.scale(k,k);
+  for(const[c,m]of[[INK,1.12],['#ff5a1f',1],['#ffb02e',.72]])for(let q=-3;q<=3;q++){const h=(250-Math.abs(q)*38)*g*m*(1+.14*Math.sin(now/85+q*1.9)),b=q*36,w=34*m,s=Math.sin(now/130+q)*12;x.beginPath();x.moveTo(b-w,0);x.quadraticCurveTo(b-w,-h*.45,b+s,-h);x.quadraticCurveTo(b+w,-h*.45,b+w,0);x.closePath();x.fillStyle=c;x.fill()}
+  x.restore();vsT(`🔥×${f}`,W/2+Math.min(110,W*.25)+40,py+13,20,'#ffd34d',5)}
 function drawVs(){const V=VS,k=Math.min(1.15,H/715),now=performance.now(),show=V.ph==='show',me=slamPre()&&F.me.cards.length?{cards:F.me.cards.slice(0,-1),total:F.me.total-F.me.cards[F.me.cards.length-1].v,bust:false}:F.me,cw=Math.min(62,(W-50)/5,H*.088),ch=cw*1.37,l={...L(),cw,ch};scene(1,H*.5);
   if(V.ph!=='show')button('vsHome','🏠',8,10,46,38,'#4a5170');x.font='700 14px Jua,system-ui';x.textAlign='left';x.textBaseline='middle';ot(`${F.round}라운드`,W-70,60,'#fff',4);
   if(V.ph==='play'){const f=Math.max(0,Math.min(1,1-(now-V.idle)/(VSIDLE*1000)));x.beginPath();x.arc(W-32,30,22,0,7);x.fillStyle=INK;x.fill();x.beginPath();x.moveTo(W-32,30);x.arc(W-32,30,19,-1.57,-1.57+6.28*f);x.fillStyle=f<.3?'#ff4d4d':'#ff8a4d';x.fill();vsT(Math.ceil(f*VSIDLE),W-32,31,19)}
   // 위: 상대
-  const jig=i=>hurt[i]>0?Math.sin(now/18)*8*hurt[i]/.35:0,oy=H*.215;const opS={cards:Array(show&&V.his?Math.min(3,V.his.c.length):Math.min(3,vsOpN())).fill(0),bust:false};if(!V.cl)vsHero(V.op.hr,W/2+jig('en'),oy,.5*k,opS);hpBar(W/2,oy+8,Math.min(220,W*.5),V.vis[1],VSHP,V.op.n,0);
+  const jig=i=>hurt[i]>0?Math.sin(now/18)*8*hurt[i]/.35:0,oy=H*.215;const opS={cards:Array(show&&V.his?Math.min(3,V.his.c.length):Math.min(3,vsOpN())).fill(0),bust:false};if(!V.cl)vsFlame(1,W/2,oy,.5*k);if(!V.cl)vsHero(V.op.hr,W/2+jig('en'),oy,.5*k,opS);hpBar(W/2,oy+8,Math.min(220,W*.5),V.vis[1],VSHP,V.op.n,0);
   const y1=oy+34*k,n=show?V.his.c.length:vsOpN(),row=(N,i)=>{const g=Math.min(cw+6,(W-20-cw)/Math.max(1,N-1));return W/2-(g*(N-1)+cw)/2+i*g},op=show&&(now-V.show-200)/230,shown=show&&V.vs;
   withPath(null,()=>{for(let i=0;i<n;i++){const f=show?Math.max(0,Math.min(1,op-i)):0;drawCard(show?V.his.c[i]:C('sword',0),row(n,i),y1,cw,ch,{flip:show?f:0,noinfo:1,glow:shown&&!V.his.b&&V.his.T===VST?'#ffd34d':shown&&V.his.b?'#ff3d3d':null})}});
   const ym=y1+ch+22*k,done=V.ai?V.ai.end<=now:!!vsOpRes();
@@ -1549,7 +1555,7 @@ function drawVs(){const V=VS,k=Math.min(1.15,H/715),now=performance.now(),show=V
   // 아래: 나
   const y2=ym+24*k,N=F.me.cards.length;F.me.cards.forEach((c,i)=>{const a=drawAnim.find(d=>d.c===c);let py=y2,fl=null,sc=1;if(a){const t=Math.max(0,Math.min(1,a.t/.32));py=y2+(1-t)*140;fl=t;sc=.8+.2*t}drawCard(c,row(N,i),py,cw,ch,{flip:fl,sc,glow:!slamPre()&&F.me.total===VST&&!F.me.bust?'#ffd34d':!slamPre()&&F.me.bust?'#ff3d3d':null})});
   const gy=y2+ch+24*k,tot=me.total,hot=tot>=VST-3&&!me.bust,gc=me.bust?'#ff3d3d':tot===VST?'#ffd34d':hot?'#ff9a3d':'#4f7dff',gw=W-190;rr(14,gy-13,84,46,12);x.fillStyle='#ffd23f';x.fill();x.lineWidth=5;x.strokeStyle=INK;x.stroke();x.fillStyle=INK;x.textAlign='center';x.textBaseline='middle';x.font='900 13px Jua,system-ui';x.fillText('목표',34,gy+11);x.font='900 32px Jua,system-ui';x.fillText(VST,70,gy+12);rr(110,gy,gw,20,10);x.fillStyle='#40345c';x.fill();x.lineWidth=4;x.stroke();if(tot){rr(110,gy,Math.max(14,gw*Math.min(1,tot/VST)),20,10);x.fillStyle=gc;x.fill()}vsT(me.bust?'꽝':tot,W-38,gy+11,me.bust?28:34,gc,6);
-  const by=H-76,hy=by-32,room=hy-gy-26;const mk=Math.max(.2,Math.min(.56*k,room/236));if(!V.cl)vsHero(V.me.hr,W/2+jig('me'),hy,mk,me);hpBar(W/2,hy+6,Math.min(220,W*.5),V.vis[0],VSHP,V.me.n,1);
+  const by=H-76,hy=by-32,room=hy-gy-26;const mk=Math.max(.2,Math.min(.56*k,room/236));if(!V.cl)vsFlame(0,W/2,hy,mk);if(!V.cl)vsHero(V.me.hr,W/2+jig('me'),hy,mk,me);hpBar(W/2,hy+6,Math.min(220,W*.5),V.vis[0],VSHP,V.me.n,1);
   if(V.cl){const pose=[vsPose(0,[W/2,hy,mk,0],k),vsPose(1,[W/2,oy,.5*k,0],k)],late=now-V.cl.t>VSC;if(late)drawClash(k);[1,0].forEach(i=>{const p=pose[i];if(p)vsHero(i?V.op.hr:V.me.hr,p[0],p[1],p[2],i?opS:me,{r:p[3]})});if(!late)drawClash(k)}
   if(V.ph==='play'){const bw=(W-36)/2,o=slamPre()?null:odds();button('vsDraw',o?'':'한 장 더',12,by,bw,62,hot?'#ff6a3d':'#3f6ad8');if(o){const d=pressed==='vsDraw'?2:0;vsT('한 장 더',12+bw/2,by+20+d,22);x.font='900 15px Jua,system-ui';const a=`성공 ${o.ok}%`,b=o.hit?`딱 ${o.hit}%`:'',wa=x.measureText(a).width,wb=b?x.measureText(b).width+8:0,x0=12+bw/2-(wa+wb)/2;rr(x0-8,by+35+d,wa+wb+16,21,10);x.fillStyle='#0a0b12cc';x.fill();x.textAlign='left';x.fillStyle=o.ok>=70?'#7cff9a':o.ok>=40?'#ffd34d':'#ff8a8a';x.fillText(a,x0,by+46+d);if(b){x.fillStyle='#ffd34d';x.fillText(b,x0+wa+8,by+46+d)}x.textAlign='center'}button('vsStand','멈춤',24+bw,by,bw,62,N?'#e0409f':'#4a5170')}
   else if(show&&V.vs){const p=V.sum,s=h=>h.p.map(q=>`${q[0]} ×${Math.round(q[1]*100)/100}`).join(' · '),a=s(p[1].hit);if(a)vsT(a,W/2,by+30,16,'#ffd34d',4,W-20)}}
