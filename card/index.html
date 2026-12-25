@@ -29,6 +29,8 @@ canvas{display:block;width:100%;height:100%}
 <div id="nick" hidden><div class="b"><div style="font-weight:900;font-size:20px">누가 하나요?</div><div style="color:#aab4d0;font-size:13px;margin-top:6px">이름마다 순위표에 따로 남아요 (10자까지)</div><input id="nickIn" maxlength="10" autocomplete="off"><button id="nickOk">확인</button></div></div>
 <script>
 {
+let SPX=1,spR=window.performance.now(),spV=spR;const RAWT=window.setTimeout.bind(window),performance={now:()=>spV+(window.performance.now()-spR)*SPX},setTimeout=(f,ms)=>RAWT(f,(ms||0)/SPX);
+function spxSet(k){if(k===SPX)return;const n=performance.now();spR=window.performance.now();spV=n;SPX=k}
 //LOGIC-START
 // ================= 카드 =================
 // 숫자(1~11)는 합 맞추기에만, 데미지는 카드 "힘" × 배수(곱셈)
@@ -570,14 +572,14 @@ function vsBasic(i){const w=VSBW[i];if(VSB[w])return VSB[w];const R0=RUN,F0=F,r0
 const FB=String((window.SPACE_CONFIG&&window.SPACE_CONFIG.firebase)||'').trim().replace(/\/+$/,'');
 let ACC=null,cloudT=null,cloudOn=false;if(FB)try{const a=JSON.parse(localStorage.getItem('hcne-duel-acc')||'null');if(a&&/^[0-9a-f]{32}$/.test(a.id)&&/^[0-9a-z]{20}$/.test(a.rid))ACC=a}catch(e){}
 const fbUrl=p=>`${FB}/cards/${p}.json`;
-async function fb(p,body,keep){const ab=new AbortController(),t=setTimeout(()=>ab.abort(),10000);
+async function fb(p,body,keep){const ab=new AbortController(),t=RAWT(()=>ab.abort(),10000);
   try{const q=await fetch(fbUrl(p),body===undefined?{signal:ab.signal,cache:'no-store'}:{method:'PUT',body:JSON.stringify(body),signal:ab.signal,keepalive:!!keep});if(!q.ok){const e=new Error('store '+q.status);e.code=q.status;throw e}return await q.json()}finally{clearTimeout(t)}}
 // 열쇠: 이름과 숫자를 둘 다 알아야 같은 열쇠가 나옴 (가벼운 잠금)
 function accId(name,pin){const s='card-duel:'+name+':'+pin;let out='';for(let seed=1;seed<=4;seed++){let a=0xdeadbeef^seed,b=0x41c6ce57^(seed*7919);
   for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);out+=(a>>>0).toString(16).padStart(8,'0')}return out}
 const newRid=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join('');
 const saveAcc=()=>{try{ACC?localStorage.setItem('hcne-duel-acc',JSON.stringify(ACC)):localStorage.removeItem('hcne-duel-acc')}catch(e){}};
-function cloudSoon(){if(!cloudOn||!ACC)return;ACC.t=Date.now();ACC.dirty=1;saveAcc();clearTimeout(cloudT);cloudT=setTimeout(()=>cloudPush(),1500)}
+function cloudSoon(){if(!cloudOn||!ACC)return;ACC.t=Date.now();ACC.dirty=1;saveAcc();clearTimeout(cloudT);cloudT=RAWT(()=>cloudPush(),1500)}
 async function cloudPush(keep){if(!ACC||!ACC.dirty)return true;clearTimeout(cloudT);const a=ACC,t=a.t;
   try{await fb('saves/'+a.id,{t,d:JSON.stringify({nick:NICK,rid:a.rid,best:BEST,meta:META,col:COL})},keep);if(a.t===t){a.dirty=0;if(ACC===a)saveAcc()}return true}catch(e){return false}}
 
@@ -838,7 +840,7 @@ function drawFight(dt){const l=L();const meV=slamPre()&&F.me.cards.length?{cards
   const E0=curE(),n=RUN.raid?0:E0.length;for(let i=0;i<n;i++){const px=W-20-(n-1-i)*25,py=16;x.beginPath();x.arc(px,py,9,0,7);x.lineWidth=5;x.strokeStyle=INK;x.stroke();x.fillStyle=i<RUN.stage?'#4f7dff':i===RUN.stage?'#ffd34d':E0[i]&&E0[i].boss?'#7a2a3a':'#3a3f58';x.fill()}
   const g=GEO(l);{const n=AN.hold?0:goldN(meV);alv=Math.min(3,n)}x.font='700 14px Jua,system-ui';x.textAlign='left';x.textBaseline='middle';ot(RUN.raid?`🐉 ${F.round}/${RAIDR}라운드`:MAP().ic+(RUN.threat?` 위협 ${RUN.threat}`:''),12,16,'#fff');
   if(RK.rows){const top=rkTop(RUN.raid?'raid':'score'),d=(RUN.raid?RUN.raidDmg:RUN.dmg)||0;x.font='800 12px Jua,system-ui';x.textAlign='left';ot(d>=top?`🏆 지금 1위! ${fmtK(d)}`:`🏆 1위까지 ${fmtK(top-d)}`,10,78,d>=top&&top?'#7cff9a':'#ffd34d')}
-  if(RUN.path){const w=WEAPONS.find(w=>w.id===RUN.path),n=(RUN.sk||[]).filter(Boolean).length;button('mySkill',`${w.ic} 스킬 ${n}`,8,30,88,30,'#2f5a40');button('autoT',META.auto?'🤖 자동 켬':'🤖 자동',W-104,30,96,30,META.auto?'#2f7a4a':'#2a2f45');x.textBaseline='middle'}
+  if(RUN.path){const w=WEAPONS.find(w=>w.id===RUN.path),n=(RUN.sk||[]).filter(Boolean).length;button('mySkill',`${w.ic} 스킬 ${n}`,8,30,88,30,'#2f5a40');button('autoT',META.auto?'🤖 자동 켬':'🤖 자동',W-104,30,96,30,META.auto?'#2f7a4a':'#2a2f45');if(META.auto)button('spdT',(META.spd||1)>1?`⏩ ${META.spd}배`:'▶ 1배',58,94,66,W<360?28:36,META.spd>1?'#c2662a':'#2a2f45');x.textBaseline='middle'}
   if(F.phase==='player'||F.phase==='next')homeBtn(8,94,44,36);lgBtn(8,l.btnY-46);if(H>=680)bkBtn(W-76,l.btnY-46);
   // 적 (보이는 카드만 장비)
   const nE=F.en?F.en.cards.length:0,ex=W/2,ey=l.enY,eR=Math.min(46,W*.11,H*.06);
@@ -1371,7 +1373,7 @@ async function saveRow(sc,r){if(!ACC)return;if(r.old){sc=0;r={}}const old=await 
   if((r.raid||0)>(+cur.raid||0)){Object.assign(cur,{raid:r.raid,raidW:r.weapon});ch=true}
   const dk=deckStr();if(dk&&dk!==all.deck){all.deck=dk;ch=true}
   if(ch)await fb('ranks/'+ACC.rid,{...all,s2:cur})}
-async function saveScore(sc,nickOnly){if(FB){if(!nickOnly&&lastRun){const who=ACC;for(let i=0;i<3&&ACC===who;i++){try{await saveScoreFb(sc,{...lastRun});break}catch(e){await new Promise(z=>setTimeout(z,2000))}}}cloudSoon();return}
+async function saveScore(sc,nickOnly){if(FB){if(!nickOnly&&lastRun){const who=ACC;for(let i=0;i<3&&ACC===who;i++){try{await saveScoreFb(sc,{...lastRun});break}catch(e){await new Promise(z=>RAWT(z,2000))}}}cloudSoon();return}
   try{const a=await rankApi();if(!a||!NICK)return;const ref=a.db.doc('scores/'+a.id);const snap=await ref.get();const old=snap.exists?snap.data():null;
   // 한 계정 안에 닉네임마다 따로 기록 (아이들과 같은 폰으로 해도 각자 남음)
   const pl=Object.assign({},old&&old.players||{});if(old&&old.nick&&!old.players&&old.score)pl[old.nick]={score:old.score,weapon:old.weapon,threat:old.threat,won:old.won,at:old.at};
@@ -1417,8 +1419,9 @@ const hitCard=e=>{for(let i=cardRects.length-1;i>=0;i--){const r=cardRects[i];if
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const r=hitCard(e);INFO=r?{c:r.c,x:r.x,y:r.y,w:r.w,h:r.h}:null}});
 cv.addEventListener('pointerdown',e=>{longP=false;swX=e.clientX;swY=e.clientY;if(e.pointerType!=='mouse'&&INFO){INFO=null;pressed=null;longP=true;return}
   if((screen==='fight'||screen==='siege')&&F&&F.phase==='busy'&&!LOG&&(hitBtn(e)||{}).id!=='lgOpen'){SPD=2.2;pressed=null;return}const b=hitBtn(e);pressed=b?b.id:null;const r=hitCard(e);clearTimeout(lpT);
-  if(r&&e.pointerType!=='mouse'){if(!b){INFO={c:r.c,x:r.x,y:r.y,w:r.w,h:r.h};longP=true;pressed=null}else lpT=setTimeout(()=>{INFO={c:r.c,x:r.x,y:r.y,w:r.w,h:r.h};longP=true;pressed=null},380)}});
+  if(r&&e.pointerType!=='mouse'){if(!b){INFO={c:r.c,x:r.x,y:r.y,w:r.w,h:r.h};longP=true;pressed=null}else lpT=RAWT(()=>{INFO={c:r.c,x:r.x,y:r.y,w:r.w,h:r.h};longP=true;pressed=null},380)}});
 cv.addEventListener('pointerup',e=>{clearTimeout(lpT);const dx=e.clientX-swX;if((screen==='col'||screen==='load')&&e.isTrusted!==false&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.clientY-swY)*1.5){pressed=null;INFO=null;colPage(dx<0?1:-1);return}const id=pressed;pressed=null;if(longP||!id)return;if(SYNC){ban('불러오는 중…','','#fff');return}if(e.pointerType==='mouse')INFO=null;
+  if(id==='spdT'){META.spd=(META.spd||1)%3+1;saveMeta();SFX.flip();return}
   if(id==='auto'||id==='autoT'){META.auto=!META.auto;saveMeta();AUTO_T=.8;SFX.flip();ban(META.auto?'🤖 자동 켬':'🤖 자동 끔',META.auto?'카드·보상·스킬을 알아서 골라요':'','#7cff9a');return}
   if(id==='hero'){setHero(HEROES[(HEROES.indexOf(HERO)+1)%HEROES.length]);poseH(.3,[[0,[0,1.25,.7,0]],[.5,[0,.95,1.1,-20]],[1,[0,1,1,0]]]);return}
   if(id.startsWith('lg')){lgTap(id);return}if(id==='home'){askHome();return}if(id==='loadBack'){SFX.flip();weaponPick();return}
@@ -1593,7 +1596,7 @@ function drawVsEnd(){const V=VS,e=V.over,k=Math.min(1.1,H/715);lgBtn(W-78,12,68,
   const oa=!V.solo&&V.O&&(+V.O.ag||0)>V.S.g,y=H*.69;if(V.gone||V.ai&&!V.solo)vsT(V.gone?'상대가 나갔어요':'연결이 끊긴 판이라 세지 않아요',W/2,y+20,16,'#ffb3c0');else{button('vsAgain',V.S.ag?'상대를 기다려요…':'🔁 한 판 더',W/2-130,y,260,62,V.S.ag?'#4a5170':'#e0409f');if(oa&&!V.S.ag)vsT(`${V.op.n}: 한 판 더 해요!`,W/2,y-18,15,'#7cff9a')}button('vsHome','그만하기',W/2-90,y+76,180,50,'#4a5170')}
 function vsAskHome(){SFX.flip();if(VS.ph==='end'){vsLeave();return}screen='choice';choice={sg:1,recI:-1,skill:1,vs:1,back:()=>{screen='vs'},title:'그만하고 나갈까요?',sub:'대전이 여기서 끝나요',items:[{ic:'▶️',n:'계속하기',d:'있던 곳으로',act:()=>{screen='vs'}},{ic:'🚪',n:'나가기',d:'방에서 나가요',act:vsLeave}]}}
 // 휴대폰에 옛 판이 남아 있으면 1대1에 들어갈 때 새 판으로 바꿔 엶 (이 화면에는 하던 판이 없어서 잃을 것이 없음)
-const GAMEV=39;
+const GAMEV=40;
 async function vsFresh(){try{if(!/github\.io$/.test(location.hostname))return;const v=parseInt(await(await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text());if(v>GAMEV&&screen==='ticket'&&!VSW&&!new RegExp('[?&]v='+v+'(&|$)').test(location.search)){ban('새 판으로 바꾸는 중…','','#ffd34d');setTimeout(()=>{if(screen==='ticket'&&!VSW&&!VS)location.replace(location.pathname+'?v='+v)},700)}}catch(e){}}
 function openVs(){if(askPdk(openVs))return;TK={sel:0,plus:0,vs:1};SFX.flip();screen='ticket';vsFresh()}
 function vsTap(id){if(id.startsWith('vsbs')){const i=+id[4];do VSBI[i]=(VSBI[i]+1)%4;while([0,1,2].some(j=>j!==i&&!slotDeck(j)&&VSBI[j]===VSBI[i]));SFX.flip();return}if(id==='vsOpen')openVs();else if(id==='vsNew')vsCreate();else if(id==='vsNum'){VSK={v:'',msg:''};SFX.flip();screen='vsk'}else if(id==='vsSolo'){SFX.jack();vsSolo()}
@@ -1675,8 +1678,10 @@ let last=0;
 let STK=0;
 function unstick(dt){if(screen!=='fight'||!F||F.phase==='player'||F.phase==='next'||queue.length){STK=0;return}STK+=dt;if(STK<6)return;STK=0;
   if(!F.over&&!RUN.raid&&F.e.hp<=0)F.over='win';if(!F.over&&RUN.hp<=0)F.over='lose';F.phase='next'}
-function loop(ts){requestAnimationFrame(loop);try{tick(ts)}catch(e){console.error(e)}}
-function tick(ts){let dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+function loop(ts){requestAnimationFrame(loop);try{spxSet(autoSpd());tick(performance.now())}catch(e){console.error(e)}}
+// 자동이 켜진 결투·레이드에서만 빨라짐. 상자, 더 갈까, 습격, 1대1은 늘 1배
+const autoSpd=()=>META.auto&&RUN&&!LOG&&['fight','choice','deck','load'].includes(screen)&&!(screen==='choice'&&choice&&choice.sg)?META.spd||1:1;
+function tick(ts){let dt=Math.min(.05*SPX,(ts-last)/1000||0);last=ts;
   if(freeze>0){freeze-=dt;dt*=.08}
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);
   for(const s of shards){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=900*dt;s.a+=s.va*dt;s.l-=dt}shards=shards.filter(s=>s.l>0);
