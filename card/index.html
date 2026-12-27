@@ -1839,7 +1839,7 @@ function drawVsEnd(){const V=VS,e=V.over,k=Math.min(1.1,H/715);lgBtn(W-78,12,68,
   const oa=!V.solo&&V.O&&(+V.O.ag||0)>V.S.g,y=H*.69;if(V.gone||V.ai&&!V.solo)vsT(V.gone?'상대가 나갔어요':'연결이 끊긴 판이라 세지 않아요',W/2,y+20,16,'#ffb3c0');else{button('vsAgain',V.S.ag?'상대를 기다려요…':'🔁 한 판 더',W/2-130,y,260,62,V.S.ag?'#4a5170':'#e0409f');if(oa&&!V.S.ag)vsT(`${V.op.n}: 한 판 더 해요!`,W/2,y-18,15,'#7cff9a')}button('vsHome','그만하기',W/2-90,y+76,180,50,'#4a5170')}
 function vsAskHome(){SFX.flip();if(VS.ph==='end'){vsLeave();return}screen='choice';choice={sg:1,recI:-1,skill:1,vs:1,back:()=>{screen='vs'},title:'그만하고 나갈까요?',sub:'대전이 여기서 끝나요',items:[{ic:'▶️',n:'계속하기',d:'있던 곳으로',act:()=>{screen='vs'}},{ic:'🚪',n:'나가기',d:'방에서 나가요',act:vsLeave}]}}
 // 휴대폰에 옛 판이 남아 있으면 1대1에 들어갈 때 새 판으로 바꿔 엶 (이 화면에는 하던 판이 없어서 잃을 것이 없음)
-const GAMEV=50;
+const GAMEV=51;
 async function vsFresh(){try{if(!/github\.io$/.test(location.hostname))return;const v=parseInt(await(await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text());if(v>GAMEV&&screen==='ticket'&&!VSW&&!new RegExp('[?&]v='+v+'(&|$)').test(location.search)){ban('새 판으로 바꾸는 중…','','#ffd34d');setTimeout(()=>{if(screen==='ticket'&&!VSW&&!VS)location.replace(location.pathname+'?v='+v)},700)}}catch(e){}}
 function openVs(){if(askPdk(openVs))return;TK={sel:0,plus:0,vs:1};SFX.flip();screen='ticket';vsFresh()}
 function vsTap(id){if(id.startsWith('vsbs')){const i=+id[4];do VSBI[i]=(VSBI[i]+1)%4;while([0,1,2].some(j=>j!==i&&!slotDeck(j)&&VSBI[j]===VSBI[i]));SFX.flip();return}if(id==='vsOpen')openVs();else if(id==='vsNew')vsCreate();else if(id==='vsNum'){VSK={v:'',msg:''};SFX.flip();screen='vsk'}else if(id==='vsSolo'){SFX.jack();vsSolo()}
@@ -1953,7 +1953,7 @@ function autoTick(dt){if(!META.auto||LOG)return;AUTO_T-=dt;if(AUTO_T>0||banner||
   else if(screen==='choice'&&choice&&choice.items&&!choice.sg){AUTO_T=1.1;const it=autoPick();if(it)autoBtn('pick'+it.i)}
   else if(screen==='deck'&&DK){AUTO_T=1.1;autoBtn(recDel(DK.left).length?'rec':'deckDone')}
   else if(screen==='upg'&&!UP.sg){AUTO_T=1.1;autoBtn('upGo')}
-  else if(screen==='load'){AUTO_T=1;autoBtn('go')}}
+  }
 // ================= 본진 습격: 화면 =================
 const SL=()=>{const cw=Math.min(66,W/6.2,H*.092),ch=cw*1.37,btnY=H-Math.max(74,Math.min(80,H*.11)),gaugeY=btnY-44,meCardsY=gaugeY-ch-28,wallY=meCardsY-Math.max(46,H*.075),top=58;return{cw,ch,btnY,gaugeY,meCardsY,meY:wallY,wallY,top,enY:top+40,enCardsY:top,midY:wallY-20}};
 // 길 셋은 규칙에만 있고, 화면에서는 한 벌판으로 이어 보임. v: 0~3
