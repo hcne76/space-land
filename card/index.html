@@ -606,15 +606,17 @@ const midOf=a=>a.length?a.slice().sort((p,q)=>p-q)[a.length>>1]:0,nShield=()=>RU
 // 덱의 성격: 방패가 공격 카드만큼 많으면 방패 덱, 아니면 고른 계열
 const deckKind=()=>nShield()>=3&&nShield()>=nAtk()?'wall':RUN.path;
 // 새 카드의 힘은 지금 덱에 맞춤: 가운데 카드와 같거나 가장 센 카드의 두 단계 아래
+const SGNUM=[2,3,3,4,4,5,5,6,7,8,9,10],bigC=c=>!!c&&ATKK.includes(c.k)&&c.v>=7;
 function sgNewCards(){const K0=deckKind(),[ns,nh,na]=SGMIX[K0],lv=sgLvN()+(SG.l0||0),d=RUN.deck,A=d.filter(c=>ATKK.includes(c.k)).map(c=>c.p),S=d.filter(c=>c.k==='shield').map(c=>c.lv||0),P=d.filter(c=>c.k==='sp'),out=[],r=(a,b)=>a+Math.floor(rnd()*(b-a+1));
   const sl=S.length?Math.max(midOf(S),Math.max(...S)-2,0):lv,bk=blkOf({v:5,lv:Math.max(0,sl-2)})/blkOf({v:5,lv:0}),p0=Math.max(Math.pow(2,sgLvN())*(SG.pc||1),A.length?Math.max(...A)/800:bk),vs=n=>shuffle([2,3,4,5,6,7]).slice(0,n),sp=(k,g)=>mkSp({sp:k,g:Math.max(SPEC[k].min||0,g),lv:midOf(P.map(c=>c.lv||0))}),g=Math.max(1,midOf(P.map(c=>c.g||0)));
   for(const v of vs(ns))out.push({...C('shield',v,RUN.path),lv:sl});
   for(const v of vs(nh))out.push({...C('heal',v,RUN.path),lv});
   const have=k=>d.filter(c=>c.sp===k).length,o=shuffle(SGSP[K0].filter(k=>!have(k)).length>1?SGSP[K0].filter(k=>!have(k)):SGSP[K0]);out.push(sp(have(SIG[K0])<2?SIG[K0]:o[1],g),sp(o[0],g));
-  const Q=shuffle(POOL.filter(c=>c.s===RUN.path&&ATKK.includes(c.k)));for(let i=0;i<na;i++){const c=Q[i%Q.length];out.push({...c,v:r(3,5),lv,p:Math.round(Math.max(150,Math.min(260,c.p))*p0)})}
+  const Q=shuffle(POOL.filter(c=>c.s===RUN.path&&ATKK.includes(c.k)));for(let i=0;i<na;i++){const c=Q[i%Q.length];out.push({...c,v:i?SGNUM[r(0,SGNUM.length-1)]:r(7,9),lv,p:Math.round(Math.max(150,Math.min(260,c.p))*p0)})}
   return shuffle(out).slice(0,SGA)}
+function sgNew1(rest){const N=sgNewCards();return !rest.some(bigC)&&N.find(bigC)||N[0]}
 // 추천 네 장: 방패 덱은 방패와 돌진부터, 나머지는 공격과 그 덱의 특수 카드부터
-const sgCardRec=cs=>{const w=deckKind()==='wall',f=c=>c.k==='sp'?(c.sp===SIG[deckKind()]?5:3):c.k==='shield'?(w?4+c.v/20:0):c.k==='heal'?1:(w?1:4)+Math.log10(1+(c.p||0))/1000;return cs.slice().sort((a,b)=>f(b)-f(a)).slice(0,SGAN)},sgCardO=()=>{const all=sgNewCards();return{t:'card',all,cs:sgCardRec(all)}};
+const sgCardRec=cs=>{const w=deckKind()==='wall',f=c=>c.k==='sp'?(c.sp===SIG[deckKind()]?5:3):c.k==='shield'?(w?4+c.v/20:0):c.k==='heal'?1:(w?1:4)+Math.log10(1+(c.p||0)*(c.v===7||c.v===8?1.3:1))/1000;return cs.slice().sort((a,b)=>f(b)-f(a)).slice(0,SGAN)},sgCardO=()=>{const all=sgNewCards();return{t:'card',all,cs:sgCardRec(all)}};
 // 버리기는 늘 나오고 무엇을 버릴지는 직접 고름(추천은 6 이상만). 버린 카드는 다시 안 채움, 여섯 장은 남김
 const SGDN=4,sgDelN=()=>Math.max(0,Math.min(SG.rt?rwOf().del:SGDN,RUN.deck.length-MIN_DECK)),sgDel=cs=>({t:'del',cs});
 function sgOffer(){const ups=upAll().filter(c=>c.k==='shield'||pathF(c)>=1)/* 강화하던 카드부터 이어서: 4성 다음은 초월, 초월 뒤에도 계속 ×2. 습격에서는 먹이 카드가 필요 없음 */.sort((a,b)=>upGain(b)-upGain(a)||b.lv-a.lv||blkOf(b)-blkOf(a)).slice(0,3),up=ups.length?{t:'up',cs:ups}:null;
@@ -1871,7 +1873,7 @@ function drawVsEnd(){const V=VS,e=V.over,k=Math.min(1.1,H/715);lgBtn(W-78,12,68,
   const oa=!V.solo&&V.O&&(+V.O.ag||0)>V.S.g,y=H*.69;if(V.gone||V.ai&&!V.solo)vsT(V.gone?'상대가 나갔어요':'연결이 끊긴 판이라 세지 않아요',W/2,y+20,16,'#ffb3c0');else{button('vsAgain',V.S.ag?'상대를 기다려요…':'🔁 한 판 더',W/2-130,y,260,62,V.S.ag?'#4a5170':'#e0409f');if(oa&&!V.S.ag)vsT(`${V.op.n}: 한 판 더 해요!`,W/2,y-18,15,'#7cff9a')}button('vsHome','그만하기',W/2-90,y+76,180,50,'#4a5170')}
 function vsAskHome(){SFX.flip();if(VS.ph==='end'){vsLeave();return}screen='choice';choice={sg:1,recI:-1,skill:1,vs:1,back:()=>{screen='vs'},title:'그만하고 나갈까요?',sub:'대전이 여기서 끝나요',items:[{ic:'▶️',n:'계속하기',d:'있던 곳으로',act:()=>{screen='vs'}},{ic:'🚪',n:'나가기',d:'방에서 나가요',act:vsLeave}]}}
 // 휴대폰에 옛 판이 남아 있으면 1대1에 들어갈 때 새 판으로 바꿔 엶 (이 화면에는 하던 판이 없어서 잃을 것이 없음)
-const GAMEV=52;
+const GAMEV=53;
 async function vsFresh(){try{if(!/github\.io$/.test(location.hostname))return;const v=parseInt(await(await fetch('ver.txt?'+Date.now(),{cache:'no-store'})).text());if(v>GAMEV&&screen==='ticket'&&!VSW&&!new RegExp('[?&]v='+v+'(&|$)').test(location.search)){ban('새 판으로 바꾸는 중…','','#ffd34d');setTimeout(()=>{if(screen==='ticket'&&!VSW&&!VS)location.replace(location.pathname+'?v='+v)},700)}}catch(e){}}
 function openVs(){if(askPdk(openVs))return;TK={sel:0,plus:0,vs:1};SFX.flip();screen='ticket';vsFresh()}
 function vsTap(id){if(id.startsWith('vsbs')){const i=+id[4];do VSBI[i]=(VSBI[i]+1)%4;while([0,1,2].some(j=>j!==i&&!slotDeck(j)&&VSBI[j]===VSBI[i]));SFX.flip();return}if(id==='vsOpen')openVs();else if(id==='vsNew')vsCreate();else if(id==='vsNum'){VSK={v:'',msg:''};SFX.flip();screen='vsk'}else if(id==='vsSolo'){SFX.jack();vsSolo()}
@@ -2171,7 +2173,7 @@ let SGC=null;
 function sgAddOpen(o){SGC={all:o.all,sel:o.cs.slice(),last:null};SFX.flip();screen='sgadd'}
 const sgAddSay=c=>c.k==='sp'?`${SPEC[c.sp].n}: ${SPEC[c.sp].d(c)}`:c.k==='shield'?`방패: ${fmtK(blkOf(c))}만큼 막아요`:c.k==='heal'?'회복: 울타리를 고쳐요':`${K[c.k].n}: 힘 ${fmtK(c.p)}`;
 // 50판: 습격 카드 받기는 누르면 바로 덱에 들어가고, 그 자리에 새 카드가 나옴. 화면에 머묾
-function addHit(i){const c=SGC.all[i],t=performance.now();if(!c||rwCan('card')<1||SGC.pop&&SGC.pop.i===i&&t-SGC.pop.t<260)return;const A=SGC.all;sgTake({t:'card',cs:[c]});A[i]=sgNewCards()[0];SG.cO=A;SGC.rec=sgCardRec(A)[0];SGC.last=c;SGC.n=(SGC.n||0)+1;SGC.pop={i,t};SFX.heal()}
+function addHit(i){const c=SGC.all[i],t=performance.now();if(!c||rwCan('card')<1||SGC.pop&&SGC.pop.i===i&&t-SGC.pop.t<260)return;const A=SGC.all;sgTake({t:'card',cs:[c]});A[i]=sgNew1(A.filter((_,j)=>j!==i));SG.cO=A;SGC.rec=sgCardRec(A)[0];SGC.last=c;SGC.n=(SGC.n||0)+1;SGC.pop={i,t};SFX.heal()}
 function drawAddRun(){const O=SGC.all,n=rwCan('card'),left=rwOf().card,P=SGC.pop;x.textAlign='center';x.textBaseline='middle';x.font='900 28px Jua,system-ui';ot(n?`🃏 받을 카드 ${left}장`:'🃏 다 받았어요!',W/2,38,'#7cff9a',7);x.font='800 15px Jua,system-ui';x.fillStyle='#fff';x.fillText(n?'누르면 바로 내 덱에! 꾹 누르면 설명':'뒤로 가면 다른 보상도 쓸 수 있어요',W/2,68,W-16);x.fillStyle='#ffd34d';x.fillText(sumTxt(),W/2,92,W-16);
   const cols=4,rows=Math.ceil(O.length/cols),gp=10,cw=Math.min(92,(W-28-gp*3)/4,(H-340)/rows/1.37),ch=cw*1.37,x0=(W-cols*cw-gp*3)/2,y0=122;
   O.forEach((c,i)=>{const X=x0+(i%cols)*(cw+gp),Y=y0+Math.floor(i/cols)*(ch+20),a=P&&P.i===i?(performance.now()-P.t)/1000:9,k=a<.25?.4+.6*a/.25:1;x.save();x.translate(X+cw/2,Y+ch/2);x.scale(k,k);if(!n)x.globalAlpha=.4;drawCard(c,-cw/2,-ch/2,cw,ch,{noinfo:1});x.restore();if(n&&k===1)cardRects.push({c,x:X,y:Y,w:cw,h:ch});if(n&&SGC.rec===c)recMark(X,Y,cw,ch);x.textAlign='center';x.textBaseline='middle';buttons.push({id:'sgA'+i,x:X-4,y:Y-7,w:cw+8,h:ch+14})});
